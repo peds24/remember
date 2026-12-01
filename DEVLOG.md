@@ -43,6 +43,31 @@ docs/design/decisions.md     decisions so far + open questions
 Next: EGM design draft -> review -> editor test -> Xcode project
 ```
 
+### 2026-12-01: Public repo, license, contributor setup
+
+**What happened:**
+- Linked the repo to github.com/peds24/remember and pushed.
+- Added `LICENSE` (GPL-3.0), a real `README.md`, `CONTRIBUTING.md`, and issue/PR templates in `.github/`.
+- Logged the license and Homebrew calls in `docs/design/decisions.md`.
+
+**Design Decisions:**
+
+*Why GPL-3.0 and not MIT?*
+The goal is open to contributors, but nobody gets to take it closed. MIT allows exactly that. GPL keeps every distributed fork open. A noncommercial license would be stricter, but it isn't OSI open source and scares off contributors.
+
+*Why say the name and icon aren't covered?*
+A license only covers code. The name is what actually tells people which one is the real Remember, so the README asks forks to rename.
+
+*Why blank issues are turned off?*
+The two templates (bug, idea) push people to explain the problem and how it fits the app. That makes it easier to say no to out-of-scope stuff without a long back and forth.
+
+**Architecture state after this session:**
+```
+No code yet.
+Repo: LICENSE, README, CONTRIBUTING, .github/ templates, docs/design/, DEVLOG
+Distribution plan: Homebrew cask in peds24/tap (needs signing decision)
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title

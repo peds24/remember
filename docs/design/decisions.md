@@ -54,6 +54,14 @@ One light theme and one dark theme to start. Light is based on Bear's "High Cont
 ### How I'm working on this
 I make the calls, Claude writes the code. Design goes through EGM docs in `docs/design/` first, and I approve them before anything gets built.
 
+### Open source under GPL-3.0
+I want people to be able to help, but I don't want someone taking it and turning it into their own closed, paid app. GPL lets anyone use it, change it, and contribute. But if they ship a modified version, it has to stay open too. I looked at MIT, but that lets anyone take it closed and sell it. A noncommercial license would have been stricter, but it isn't real open source, and contributors tend to stay away from those.
+
+The name "Remember" and the icon aren't covered by the license. If someone forks it, they need their own name.
+
+### Install through Homebrew
+It'll be a cask in my own tap (`peds24/tap`), so `brew install --cask peds24/tap/remember`. Code is on GitHub at peds24/remember.
+
 ---
 
 ## Still open
@@ -63,3 +71,4 @@ I make the calls, Claude writes the code. Design goes through EGM docs in `docs/
 - **The editor.** Hiding the markdown symbols while I type is the hardest part to build. Do a quick throwaway test of just the editor before building the rest around it.
 - **Prompt text.** What the faded prompts actually say for a normal entry vs. a finish/review entry.
 - **Exact theme colors.** Pull them from the screenshots when we get to the look.
+- **Signing.** For a smooth brew install the app needs to be signed and notarized by Apple. That means a paid Apple Developer account ($99/yr). Without it, macOS blocks the app on first open. Decide before the first release.
