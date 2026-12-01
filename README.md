@@ -26,7 +26,7 @@ It only tracks what you're reading right now. No backlog, no shelves, no social 
 - **Writing that stays out of the way.** A focus mode like Bear or Ulysses, set in Literata. Markdown formats as you type and the symbols stay hidden. New entries show faded prompts that disappear when you start writing.
 - **Book stats instead of word counts.** Progress, pages or chapters left, when you started, and a rough reading time, all worked out from where you say you stopped.
 - **Light and dark themes.**
-- **Syncs through iCloud.**
+- **Everything stays on your Mac.** No account, no cloud.
 
 Books come first. Comics support (issues, collected editions) is planned.
 
@@ -48,6 +48,7 @@ Everything starts as a written decision before any code gets written.
 
 - [`docs/design/decisions.md`](docs/design/decisions.md) has every call made so far and what's still open
 - [`docs/design/brainstorm.md`](docs/design/brainstorm.md) is the original idea
+- [`docs/design/v1-core.md`](docs/design/v1-core.md) is the design for the first version
 - [`DEVLOG.md`](DEVLOG.md) is the session-by-session build log
 
 ## Contributing

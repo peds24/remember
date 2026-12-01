@@ -18,7 +18,7 @@ EGM artifact directory: docs/design/
 
 ## Stack
 - SwiftUI, macOS first (target macOS 15+). iOS later, so keep models and logic out of view code.
-- SwiftData synced through iCloud (CloudKit).
+- SwiftData, local only for now (no iCloud, no paid Apple account). Keep models CloudKit-compatible so sync can be turned on later.
 - Book info: Open Library, falling back to Google Books.
 - License: GPL-3.0. Repo: github.com/peds24/remember. Ships as a Homebrew cask from `peds24/tap`.
 - Public repo: README, CONTRIBUTING, and issue/PR templates are user-facing. Keep them plain and in Pedro's voice too.

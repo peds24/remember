@@ -68,6 +68,66 @@ Repo: LICENSE, README, CONTRIBUTING, .github/ templates, docs/design/, DEVLOG
 Distribution plan: Homebrew cask in peds24/tap (needs signing decision)
 ```
 
+### 2026-12-01: v1 core design doc
+
+**What happened:**
+- Wrote the first EGM design doc, `docs/design/v1-core.md`. It covers data, the command bar, book lookup, navigation, stats, storage, and themes. The editor gets its own doc after the throwaway test.
+- Made a bunch of calls along the way, all in `docs/design/decisions.md`: command bar works from anywhere, progress is two plain fields, pages vs chapters is per book, no iCloud for now, hotkey can be changed, Dock plus menu bar icon, add by hand, every session entry needs a stopping point, rereads, launch shows the bar, and tabs open a book overview.
+- Updated `README.md` and `CLAUDE.md` so they don't say iCloud anymore.
+
+**Design Decisions:**
+
+*Why drop iCloud?*
+It needs the $99/yr Apple account just to set up. Local SwiftData keeps the plan the same, and the models still follow CloudKit's rules, so sync is a config switch later. The catch is my Mac is the only copy until export exists.
+
+*Why not plain .md files after all?*
+It came back up once iCloud was gone, since a folder in iCloud Drive would sync for free. Still too much: file watching, outside edits, and iCloud's conflict copies, all for something I can get later with export.
+
+*Why a Reading model?*
+Rereads need their own start date, stats, and rating without losing the first read's notes. A reading sits between the book and its entries, so each time through starts from zero.
+
+*Why does every data change go through one `Library` type?*
+Views stay dumb, the rules (one open reading, progress checks, duplicates) live in one place, and the iOS app can reuse it.
+
+**Architecture state after this session:**
+```
+No code yet.
+docs/design/v1-core.md   v1 core design (status: Proposed), 53 files planned
+Planned: Packages/RememberKit (models, Library, lookup, stats, commands)
+         Remember.xcodeproj (SwiftUI + NSPanel command bar, KeyboardShortcuts)
+Next: /egm:egm-review on v1-core.md -> editor spike -> build steps 1-8
+```
+
+### 2026-12-01: EGM review of the v1 core design
+
+**What happened:**
+- Ran `/egm:egm-review` on `docs/design/v1-core.md`, all five stages. Reports are in `docs/design/` (zoom out, comprehension, critic, intermediate zoom out, implementation readiness, plus `goldfish_review_report.md` for what got fixed).
+- Stage 7 fixes went in: a Risks table, duplicate matching that actually works across lookup paths, a real lookup timeout budget, the exit guard running before commands touch data, consistent sync wording, two new user journeys.
+- New calls from the review, all in `decisions.md`: no App Sandbox for now, edit a book's info, undo finish / stop reading / delete, a quiet launch at login, logout isn't blocked.
+- Stage 9 says the implementation plan isn't ready to build yet. 22 open findings, and four calls still to make (Xcode project setup, how views refresh, testing the router, where `add` runs).
+
+**Design Decisions:**
+
+*Why drop the sandbox?*
+Without the paid Apple account each build is signed with a throwaway identity, and a sandboxed app's data folder is tied to whichever build made it. A brew update could get locked out of the only copy of my notes. The sandbox only matters for the App Store.
+
+*Why stop the review with findings still open?*
+The design itself held up. What's left is wiring and test detail in the implementation plan, which is easier to settle together with the four open calls.
+
+- Made the four open calls afterward: XcodeGen for the project, screens use `@Query`, the "where did you stop" logic moves into RememberKit, and adding a book happens in the main window. Then the implementation plan got rewritten to fix the Stage 9 findings.
+
+- Re-ran Stage 9. Round 2 found the build steps still leaned on later steps, a quit that could hang, and tests that didn't match the code they test. Fixed all of it, plus three new calls: default hotkey is now ⌃⌥R (⌃⌥Space is a macOS shortcut), a broken database shows an alert with Show in Finder, and the "where did you stop" sheet has a Cancel.
+
+*Why move the routing logic into RememberKit?*
+It's the trickiest state in the app, and in the app target it could only be checked by hand. In the package it gets real tests.
+
+**Architecture state after this session:**
+```
+No code yet.
+docs/design/v1-core.md   two Stage 9 rounds done, all findings applied
+Next: editor spike -> build step 1
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title
