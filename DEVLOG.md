@@ -155,6 +155,39 @@ spike/editor branch: Spikes/EditorSpike (throwaway, self-test passes)
 Next: editor design doc (EGM) -> build step 1
 ```
 
+### 2026-12-02: Editor design doc
+
+**What happened:**
+- Wrote `docs/design/editor.md` with EGM, using what the spike taught.
+- Made seven calls along the way, all in `decisions.md`:
+  - only five kinds of markdown
+  - our own simple rules instead of a markdown library
+  - "show markdown" shows every symbol in place
+  - the editor owns its prompts
+  - stars work like GitHub
+  - list dashes stay as dashes
+  - ⌘B and ⌘I work
+
+**Design Decisions:**
+
+*Why split the editor into kit rules and a Mac view?*
+All the "what's markdown, what's hidden, where can the caret go" logic is plain Swift in RememberKit with tests. The iPhone editor later only needs its own text view.
+
+- Ran the full EGM review on it (consolidated mode). There were 2 blockers: the caret rule from the spike would skip a letter, and undo could leak between entries. The fix for both was to delete things: the caret rule and the paragraph cache are gone, and each entry gets its own editor view. Two more calls: prompts only show at the end of an entry, and show markdown stays on.
+
+- Re-ran Stage 9. My rewrite had dropped the real undo fix (the view needs its own undo manager, not just its own view), and had a couple of re-entrancy bugs. Fixed those. Also decided: Writing Tools stay on, and entries open scrolled to the end.
+
+*Why only restyle the paragraph being edited?*
+The spike restyled the whole entry on every key, which hit 27 ms on long entries. Doing one paragraph keeps it under a couple of ms no matter how long the entry is.
+
+**Architecture state after this session:**
+```
+No app code yet.
+docs/design/v1-core.md   app design (reviewed)
+docs/design/editor.md    editor design, reviewed (5 stages + Stage 9 re-run), fixes applied
+Next: build v1-core step 1 (editor plan runs after v1-core step 6)
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title

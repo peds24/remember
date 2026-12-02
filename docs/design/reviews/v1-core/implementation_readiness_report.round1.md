@@ -1,7 +1,7 @@
 # Stage 9: Implementation Readiness Test (Round 1)
 
-*   **Target:** [v1-core.md](./v1-core.md), DetailedRange lines 823-1633
-*   **Context:** [brainstorm.md](./brainstorm.md), [decisions.md](./decisions.md)
+*   **Target:** [v1-core.md](../../v1-core.md), DetailedRange lines 823-1633
+*   **Context:** [brainstorm.md](../../brainstorm.md), [decisions.md](../../decisions.md)
 *   **Reviewers:**
     *   egm-implementation-readiness (implementation-readiness-standard): completed
     *   egm-codebase-details (implementation-readiness-standard): completed

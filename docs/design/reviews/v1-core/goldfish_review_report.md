@@ -26,7 +26,7 @@ Summary:
 
 ### [E1] [`egm-codebase-details`] - Severity: Major · needs your call
 *   **Affected Scope:** file 27 (Shortcuts), checks 1 and 12, and
-    [decisions: The hotkey can be changed](./decisions.md#the-hotkey-can-be-changed)
+    [decisions: The hotkey can be changed](../../decisions.md#the-hotkey-can-be-changed)
 *   **Discrepancy Description:** ⌃⌥Space is also macOS's "Select next source
     in Input menu" shortcut. It's often enabled on Macs with more than one
     keyboard input.

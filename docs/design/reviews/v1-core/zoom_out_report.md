@@ -1,7 +1,7 @@
 # Stage 5: Initial Zoom Out Review
 
-*   **Target:** [v1-core.md](./v1-core.md) (full file, 1326 lines)
-*   **Context given to reviewers:** [brainstorm.md](./brainstorm.md), [decisions.md](./decisions.md)
+*   **Target:** [v1-core.md](../../v1-core.md) (full file, 1326 lines)
+*   **Context given to reviewers:** [brainstorm.md](../../brainstorm.md), [decisions.md](../../decisions.md)
 *   **Reviewers:** egm-zoom-out (zoom-out standard), egm-inventive-catalyst (REVIEW mode)
 *   **Date:** 2026-12-01
 

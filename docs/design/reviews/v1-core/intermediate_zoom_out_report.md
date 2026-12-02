@@ -1,8 +1,8 @@
 # Stage 8: Intermediate Zoom Out Review
 
-*   **Target:** [v1-core.md](./v1-core.md) (full file, 1,634 lines, after the
+*   **Target:** [v1-core.md](../../v1-core.md) (full file, 1,634 lines, after the
     Stage 7 fixes)
-*   **Context:** [brainstorm.md](./brainstorm.md), [decisions.md](./decisions.md),
+*   **Context:** [brainstorm.md](../../brainstorm.md), [decisions.md](../../decisions.md),
     and the reports from earlier stages:
     *   [zoom_out_report.md](./zoom_out_report.md)
     *   [comprehension_report.md](./comprehension_report.md)

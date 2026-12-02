@@ -49,6 +49,7 @@ Everything starts as a written decision before any code gets written.
 - [`docs/design/decisions.md`](docs/design/decisions.md) has every call made so far and what's still open
 - [`docs/design/brainstorm.md`](docs/design/brainstorm.md) is the original idea
 - [`docs/design/v1-core.md`](docs/design/v1-core.md) is the design for the first version
+- [`docs/design/editor.md`](docs/design/editor.md) is the design for the writing editor
 - [`DEVLOG.md`](DEVLOG.md) is the session-by-session build log
 
 ## Contributing

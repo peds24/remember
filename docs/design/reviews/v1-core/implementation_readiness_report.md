@@ -1,8 +1,8 @@
 # Stage 9: Implementation Readiness Test (Round 2 re-audit)
 
-*   **Target:** [v1-core.md](./v1-core.md), DetailedRange lines 911-2134
+*   **Target:** [v1-core.md](../../v1-core.md), DetailedRange lines 911-2134
 *   **Context:**
-    *   [brainstorm.md](./brainstorm.md) and [decisions.md](./decisions.md)
+    *   [brainstorm.md](../../brainstorm.md) and [decisions.md](../../decisions.md)
     *   [the round 1 report](./implementation_readiness_report.round1.md)
     *   the theme screenshots
 *   **Reviewers:**

@@ -2,8 +2,8 @@
 
 *   **Author:** pedrosh
 *   **Status:** Revised after two Stage 9 rounds. The round 2 findings in
-    [implementation_readiness_report.md](./implementation_readiness_report.md)
-    are applied (see [goldfish_review_report.md](./goldfish_review_report.md)).
+    [implementation_readiness_report.md](./reviews/v1-core/implementation_readiness_report.md)
+    are applied (see [goldfish_review_report.md](./reviews/v1-core/goldfish_review_report.md)).
 *   **Date:** 2026-12-01
 
 --------------------------------------------------------------------------------

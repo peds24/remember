@@ -150,6 +150,39 @@ There should be a button that shows the plain markdown underneath, like the "Sho
 ### Tighter text
 The first try felt too big and spread out. Smaller text (15 pt Literata), less space between lines, smaller headings, and blank lines between paragraphs barely add any space.
 
+### The editor only formats five things
+Headings, bold, italic, quotes, and lists. That's what reading notes actually use. Links, code, and strikethrough just show as plain text with their symbols. Fewer things to get wrong.
+
+### The editor uses its own simple markdown rules
+No markdown library. Each paragraph gets checked on its own (heading, quote, list) and then for bold and italic inside it, like the test did. That keeps RememberKit free of dependencies and makes it easy to only redo the paragraph I'm typing in. It won't match GitHub on weird edge cases, and I'm fine with that.
+
+### "Show markdown" shows every symbol in place
+The show markdown button doesn't open a side pane like in the test. It makes the same editor show all the symbols, faded, everywhere at once. Still formatted, still editable, cursor stays put. Press it again and they hide.
+
+### The editor owns its prompts
+The editor gets told what kind of entry it's showing (a normal session or a finish review) and picks its own prompts for that. The prompt wording lives with the editor. This changes the editor hookup in `v1-core.md`, which only passed one prompt. It figures out which prompts I already used by looking for them as headings in the text, so nothing extra gets saved.
+
+### Stars work like GitHub
+`*` and `**` can make text italic or bold even in the middle of a word, same as GitHub. So `2*3*4` shows the 3 in italics. I'd rather match every other markdown app than make up my own rule.
+
+### List dashes stay as dashes
+Bulleted lists keep the `-` visible, just tinted in the accent color, like the test. No drawing fake bullets.
+
+### ⌘B and ⌘I work
+⌘B wraps what I selected in `**`, ⌘I in `*`. Pressing it again on bold text takes the `**` off. With nothing selected it puts the pair in and the cursor goes in the middle. Still no toolbar buttons.
+
+### Prompts only show at the end
+A faded prompt only shows on the empty last line of an entry, and only when the line above is empty too (or the entry is empty). So no prompts popping up between paragraphs when I'm reading back an old entry, and no new prompt right under one I just kept with Tab. I write my answer, hit Return twice, and the next one shows.
+
+### Show markdown stays on
+If I turn on "show markdown" and switch to another entry, it stays on. Less to think about.
+
+### Writing Tools stay on
+The Mac's Writing Tools (proofread, rewrite) still work in the editor. They only do something when I pick them, so they don't count as the app changing my text on its own. Inline predictions and math auto-answers are off though, since those type stuff for me and Tab would accept them.
+
+### Entries open at the end
+When I open an entry it scrolls to the end, with the cursor there, ready to add to it.
+
 ---
 
 ## Still open

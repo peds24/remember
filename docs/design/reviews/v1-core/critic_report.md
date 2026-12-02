@@ -1,7 +1,7 @@
 # Stage 7: Critic Review (Round 1)
 
-*   **Target:** [v1-core.md](./v1-core.md), FeatureRange lines 1-632
-*   **Context:** [brainstorm.md](./brainstorm.md), [decisions.md](./decisions.md)
+*   **Target:** [v1-core.md](../../v1-core.md), FeatureRange lines 1-632
+*   **Context:** [brainstorm.md](../../brainstorm.md), [decisions.md](../../decisions.md)
 *   **Reviewers:**
     *   egm-design (feature-spec-standard): completed
     *   egm-structural (feature-spec-standard): completed

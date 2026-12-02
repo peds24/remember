@@ -1,6 +1,6 @@
 # Stage 6: Comprehension Test
 
-*   **Target:** [v1-core.md](./v1-core.md)
+*   **Target:** [v1-core.md](../../v1-core.md)
 *   **FeatureRange:** lines 1-632 · **DetailedRange:** lines 633-1326
 *   **Reviewer:** egm-comprehension (no document standard, no background
     files)

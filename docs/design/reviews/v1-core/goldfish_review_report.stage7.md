@@ -24,7 +24,7 @@ Summary:
 ## Prioritized Findings & AI Suggestions
 
 ### [C2] [`egm-design`] - Severity: Major · needs your call
-*   **Affected Scope:** [Lines 467-484](./v1-core.md#L467-L484) (Storage), [608](./v1-core.md#L608)
+*   **Affected Scope:** [Lines 467-484](../../v1-core.md#L467-L484) (Storage), [608](../../v1-core.md#L608)
 *   **Discrepancy Description:** Ad-hoc signing plus App Sandbox across updates hasn't been checked. Every build gets a different code identity. Since macOS Sonoma, the sandbox container is checked against the app that created it, so a brew update might prompt for access or lose access to the only copy of the notes.
 *   **Rationale:** The local store is the only copy. If updates can lock you out of it, that's data loss.
 *   ***AI Suggestion:*** PROPOSE FIX (needs a decision)
@@ -46,7 +46,7 @@ Summary:
     *   Change: rewrite for whichever option you pick, and add a row to the Risks table.
 
 ### [C3] [`egm-design`] - Severity: Major · needs your call
-*   **Affected Scope:** [Lines 213-226](./v1-core.md#L213-L226), [316](./v1-core.md#L316), [441-445](./v1-core.md#L441-L445)
+*   **Affected Scope:** [Lines 213-226](../../v1-core.md#L213-L226), [316](../../v1-core.md#L316), [441-445](../../v1-core.md#L441-L445)
 *   **Discrepancy Description:** There's no way to edit a book's info, and the progress cap can trap you. Open Library search gives a median page count. If your edition is longer, you can't enter your real page, and the sheet only offers Save or Delete. A skipped chapter count can never be added later.
 *   **Rationale:** It conflicts with "every session entry needs a stopping point" whenever the stored total is wrong.
 *   ***AI Suggestion:*** PROPOSE FIX (needs a decision)
@@ -62,7 +62,7 @@ Summary:
     *   Change: add the chosen behaviour.
 
 ### [C4] [`egm-design`] - Severity: Major · needs your call
-*   **Affected Scope:** [Lines 259-269](./v1-core.md#L259-L269), [298-319](./v1-core.md#L298-L319), [391-420](./v1-core.md#L391-L420)
+*   **Affected Scope:** [Lines 259-269](../../v1-core.md#L259-L269), [298-319](../../v1-core.md#L298-L319), [391-420](../../v1-core.md#L391-L420)
 *   **Discrepancy Description:** There's no undo, delete, or abandon. `f` + Enter finishes a book immediately. You can't unfinish it, delete a mistaken book, delete an entry outside the exit guard, or stop reading a book. An abandoned book stays in the tabs forever.
 *   **Rationale:** These are everyday mistakes with no way out, and cascade delete is defined but never used.
 *   ***AI Suggestion:*** PROPOSE FIX (needs a decision)
@@ -79,7 +79,7 @@ Summary:
     *   Change: add the chosen actions.
 
 ### [C1] [`egm-design`, `egm-structural`] - Severity: Major
-*   **Affected Scope:** whole doc. The new section goes after [Non-Functional Requirements](./v1-core.md#L596-L610).
+*   **Affected Scope:** whole doc. The new section goes after [Non-Functional Requirements](../../v1-core.md#L596-L610).
 *   **Discrepancy Description:** There's no Risks & Mitigations section, and some risks have no mitigation.
 *   **Rationale:** The feature-spec standard requires one.
 *   ***AI Suggestion:*** PROPOSE FIX
@@ -98,7 +98,7 @@ Summary:
         *   reading time over-counted for books added mid-read (N7, accepted)
 
 ### [C5] [`egm-design`] - Severity: Major
-*   **Affected Scope:** [Lines 316-319](./v1-core.md#L316-L319), [424-448](./v1-core.md#L424-L448)
+*   **Affected Scope:** [Lines 316-319](../../v1-core.md#L316-L319), [424-448](../../v1-core.md#L424-L448)
 *   **Discrepancy Description:** The order of the exit guard and commands isn't defined. The sheet can appear behind other apps, and `add` → write is missing from the triggers.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** This one is valid. It matches the Stage 6 router finding.
@@ -110,7 +110,7 @@ Summary:
         *   Combined with N6: logout and shutdown don't block (see N6).
 
 ### [C6] [`egm-design`] - Severity: Major
-*   **Affected Scope:** [Lines 213-226](./v1-core.md#L213-L226), [330-354](./v1-core.md#L330-L354), [604-607](./v1-core.md#L604-L607)
+*   **Affected Scope:** [Lines 213-226](../../v1-core.md#L213-L226), [330-354](../../v1-core.md#L330-L354), [604-607](../../v1-core.md#L604-L607)
 *   **Discrepancy Description:** Duplicate keys don't match across lookup paths, it's not said which ISBN is stored, the ISBN path is three requests, and the timeout budget is unclear.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** This one is valid.
@@ -140,7 +140,7 @@ Summary:
         Worst case before only "Add by hand" is offered: 16 s.
 
 ### [C7] [`egm-design`, `egm-style`] - Severity: Major
-*   **Affected Scope:** [71-76](./v1-core.md#L71-L76), [206-225](./v1-core.md#L206-L225), [480-484](./v1-core.md#L480-L484), [513](./v1-core.md#L513), [609-610](./v1-core.md#L609-L610), [625-628](./v1-core.md#L625-L628)
+*   **Affected Scope:** [71-76](../../v1-core.md#L71-L76), [206-225](../../v1-core.md#L206-L225), [480-484](../../v1-core.md#L480-L484), [513](../../v1-core.md#L513), [609-610](../../v1-core.md#L609-L610), [625-628](../../v1-core.md#L625-L628)
 *   **Discrepancy Description:** The sync is described three different ways ("a config change", "one switch", "three steps"), and it's unverified that existing data moves up. Comics say "no migration" in one place and V2 through a migration plan in another. `source` has no default.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:***
@@ -159,7 +159,7 @@ Summary:
     *   **Data model:** give `source` a default of `"manual"`, and mention `RememberSchemaV1` / `VersionedSchema` there.
 
 ### [C8] [`egm-style`, `egm-structural`, `egm-design`] - Severity: Major
-*   **Affected Scope:** [84-87](./v1-core.md#L84-L87), [462](./v1-core.md#L462)
+*   **Affected Scope:** [84-87](../../v1-core.md#L84-L87), [462](../../v1-core.md#L462)
 *   **Discrepancy Description:** Literata is both out of scope and in use, and the font's bundling and license aren't mentioned.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** The font choice is already in `decisions.md` (Literata), so v1 core should use it, and the editor design keeps the rendering. This is the third stage to flag it.
@@ -168,35 +168,35 @@ Summary:
     *   **Editor boundary:** "In v1 core this is a plain SwiftUI `TextEditor` in Literata (bundled with the app, SIL Open Font License), with the prompt shown as gray text while the entry is empty." Sizes stay in the implementation plan only.
 
 ### [C9] [`egm-style`, `egm-structural`, `egm-design`] - Severity: Major
-*   **Affected Scope:** [326-328](./v1-core.md#L326-L328)
+*   **Affected Scope:** [326-328](../../v1-core.md#L326-L328)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:*** "If nothing matches, `write` and `finish` show 'No current read matches …' and `remember` shows 'No book matches …'. Each one offers `add` with the same text."
 
 ### [C10] [`egm-style`, `egm-structural`] - Severity: Major
-*   **Affected Scope:** [608](./v1-core.md#L608)
+*   **Affected Scope:** [608](../../v1-core.md#L608)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:*** "unsigned (not notarized)" → "ad-hoc signed, not notarized". The final wording depends on C2.
 
 ### [C11] [`egm-style`] - Severity: Major
-*   **Affected Scope:** [341-342](./v1-core.md#L341-L342), [605-607](./v1-core.md#L605-L607)
+*   **Affected Scope:** [341-342](../../v1-core.md#L341-L342), [605-607](../../v1-core.md#L605-L607)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:*** Fixed by the C6 timeout budget. NFR Performance becomes "Worst case before only 'Add by hand' is offered: 16 s (8 s per provider)."
 
 ### [C12] [`egm-style`] - Severity: Major
-*   **Affected Scope:** [557-558](./v1-core.md#L557-L558)
+*   **Affected Scope:** [557-558](../../v1-core.md#L557-L558)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** There's no source I can cite, and the sync-decoding reason is enough on its own.
 *   ***Proposed Edit:*** Delete "SwiftData's support for enums with values attached has also had bugs on macOS 15."
 
 ### [C13] [`egm-structural`, `egm-design`] - Severity: Major
-*   **Affected Scope:** [495-592](./v1-core.md#L495-L592)
+*   **Affected Scope:** [495-592](../../v1-core.md#L495-L592)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:***
-    *   Each "Rejected by author" gets a link to its `decisions.md` entry, for example `Rejected by author ([decisions: Everything stays local](./decisions.md#everything-stays-local-no-99-account))`.
+    *   Each "Rejected by author" gets a link to its `decisions.md` entry, for example `Rejected by author ([decisions: Everything stays local](../../decisions.md#everything-stays-local-no-99-account))`.
     *   Alternative C's reason becomes: "Edits made to the copies outside the app would be silently overwritten. Export covers getting notes out later."
 
 ### [C14] [`egm-structural`] - Severity: Major
-*   **Affected Scope:** [612](./v1-core.md#L612), [619](./v1-core.md#L619)
+*   **Affected Scope:** [612](../../v1-core.md#L612), [619](../../v1-core.md#L619)
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Proposed Edit:*** Make Additional Resources and Future Improvements H2s, placed after Risks & Mitigations.
 
