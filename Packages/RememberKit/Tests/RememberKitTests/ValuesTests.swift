@@ -1,0 +1,43 @@
+import Testing
+@testable import RememberKit
+
+@Suite struct ValuesTests {
+    @Test func progressUnitRoundTrips() {
+        #expect(ProgressUnit(rawString: "page") == .page)
+        #expect(ProgressUnit(rawString: "chapter") == .chapter)
+        #expect(ProgressUnit.page.rawString == "page")
+        #expect(ProgressUnit.chapter.rawString == "chapter")
+    }
+
+    @Test func unknownUnitIsKeptAsIs() {
+        let unit = ProgressUnit(rawString: "issue")
+        #expect(unit == .unknown("issue"))
+        #expect(unit.rawString == "issue")
+    }
+
+    @Test func entryKindRoundTrips() {
+        #expect(EntryKind(rawString: "session") == .session)
+        #expect(EntryKind(rawString: "review") == .review)
+        #expect(EntryKind.session.rawString == "session")
+        #expect(EntryKind.review.rawString == "review")
+        #expect(EntryKind(rawString: "x").rawString == "x")
+    }
+
+    @Test func bookSourceRoundTrips() {
+        #expect(BookSource(rawString: "openlibrary") == .openLibrary)
+        #expect(BookSource(rawString: "googlebooks") == .googleBooks)
+        #expect(BookSource(rawString: "manual") == .manual)
+        #expect(BookSource.openLibrary.rawString == "openlibrary")
+        #expect(BookSource.googleBooks.rawString == "googlebooks")
+        #expect(BookSource.manual.rawString == "manual")
+        #expect(BookSource(rawString: "x") == .unknown("x"))
+    }
+
+    @Test func endedReasonRoundTrips() {
+        #expect(EndedReason(rawString: "finished") == .finished)
+        #expect(EndedReason(rawString: "stopped") == .stopped)
+        #expect(EndedReason.finished.rawString == "finished")
+        #expect(EndedReason.stopped.rawString == "stopped")
+        #expect(EndedReason(rawString: "x") == .unknown("x"))
+    }
+}
