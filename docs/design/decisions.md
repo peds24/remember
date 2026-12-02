@@ -138,6 +138,18 @@ If the database is broken or an update can't read it, the app shows an alert wit
 ### The "where did you stop" sheet has a Cancel
 Save, Delete entry, or Cancel. Cancel keeps me on the entry and drops whatever I was trying to do. If I was quitting, it cancels the quit, same as any Mac app. I still can't actually leave the entry without answering.
 
+
+## 2026-12-02
+
+### Editor test: it works, show symbols at the cursor
+Tried the throwaway editor (native Mac text view, branch `spike/editor`). It feels good. The markdown symbols stay hidden, except while my cursor is inside the bold word or link or whatever, then they show up faded so I can see what I'm editing. That's the default.
+
+### Keep a way to see the raw markdown
+There should be a button that shows the plain markdown underneath, like the "Show markdown" toggle in the test.
+
+### Tighter text
+The first try felt too big and spread out. Smaller text (15 pt Literata), less space between lines, smaller headings, and blank lines between paragraphs barely add any space.
+
 ---
 
 ## Still open

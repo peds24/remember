@@ -128,6 +128,33 @@ docs/design/v1-core.md   two Stage 9 rounds done, all findings applied
 Next: editor spike -> build step 1
 ```
 
+### 2026-12-02: Editor spike
+
+**What happened:**
+- Built the throwaway editor test on its own branch (`spike/editor`, never merged). It's a native Mac text view with TextKit 2 inside SwiftUI. The text stays plain markdown, and only the look changes: the symbols get a tiny invisible font, and the rest gets Literata styles.
+- It covers headings, bold, italic, code, strikethrough, quotes, lists, links, the faded prompts with Tab to keep, and undo. There's a `--selftest` mode that checks all of it and draws PNGs.
+- Tried it. It feels good. Made three calls (in `decisions.md`): symbols show at the cursor, keep a "show markdown" button, and make the text tighter.
+
+**Design Decisions:**
+
+*Why native instead of a web editor?*
+Literata, the cursor, and undo all behave like a real Mac app, and there's no second tech stack. The worry was the cursor getting stuck on hidden symbols. A small rule that skips over them handled it, and it felt fine by hand.
+
+*Why do blank lines get drawn tiny?*
+In markdown a blank line just means "new paragraph". Drawing it full height is what made the first version feel spread out.
+
+**Notes for the editor design:**
+- Restyling the whole entry on every key is fine up to about 1,500 words (7 ms). At 6,000 words it's 27 ms, so the real editor should only restyle the paragraph being edited.
+- `2*3*4` italicizes the 3, the same as GitHub. Need to decide if that's OK.
+- List markers stay as `-`. Nothing draws bullets yet.
+
+**Architecture state after this session:**
+```
+No app code yet.
+spike/editor branch: Spikes/EditorSpike (throwaway, self-test passes)
+Next: editor design doc (EGM) -> build step 1
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title
