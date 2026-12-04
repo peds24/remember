@@ -75,16 +75,22 @@ public struct MetronClient: Sendable {
     }
 
     /// Every issue in the series, following `next` until the last page.
+    ///
+    /// `next` comes from the response, so it's only followed on Metron's own
+    /// host, always over https (the login goes with every request), and a
+    /// page already fetched ends the list with `.decoding`.
     public func issueList(seriesID: Int) async throws -> IssueList {
         let headers = try authHeaders()
         var next: URL? = URL(string: "\(Self.base)/series/\(seriesID)/issue_list/")
+        var fetched = Set<URL>()
         var items: [IssueList.Item] = []
         while let url = next {
+            guard fetched.insert(url).inserted else { throw LookupError.decoding }
             let data = try await fetch(url, headers)
             let results: [ListItem]
             if let page = try? JSONDecoder().decode(Page<ListItem>.self, from: data) {
                 results = page.results
-                next = page.next.flatMap(URL.init(string:))
+                next = try page.next.map(Self.safeNextPage)
             } else {
                 results = try decode([ListItem].self, from: data)
                 next = nil
@@ -119,6 +125,16 @@ public struct MetronClient: Sendable {
     }
 
     // MARK: Mapping
+
+    /// A `next` link on metron.cloud, moved to https. Anything else is refused,
+    /// so the login never goes to another host.
+    private static func safeNextPage(_ link: String) throws -> URL {
+        guard var parts = URLComponents(string: link), parts.host == "metron.cloud",
+              parts.scheme == "https" || parts.scheme == "http" else { throw LookupError.decoding }
+        parts.scheme = "https"
+        guard let url = parts.url else { throw LookupError.decoding }
+        return url
+    }
 
     /// The credited writers, else everyone credited, without repeats.
     static func writers(_ credits: [Credit]) -> String {

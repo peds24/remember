@@ -99,4 +99,30 @@ import Testing
         #expect(list.items.map(\.label) == ["1", "2", "3", "4", "5", "6"])
         #expect(list.items.first?.coverURL != nil)
     }
+
+    @Test func httpNextIsFollowedOverHTTPS() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronIssueList(7700): .fixture("metron-issue-list-http-next.json"),
+            StubURL.metronIssueList(7700) + "?page=2": .fixture("metron-issue-list-two-pages-p2.json"),
+        ])
+        let list = try await client(stub).issueList(seriesID: 7700)
+        #expect(list.items.count == 6)
+        #expect(await stub.calls.allSatisfy { $0.scheme == "https" })
+    }
+
+    @Test func nextOnAnotherHostIsNotFollowed() async {
+        let stub = StubHTTPClient([
+            StubURL.metronIssueList(7700): .fixture("metron-issue-list-foreign-next.json"),
+        ])
+        await #expect(throws: LookupError.decoding) { try await client(stub).issueList(seriesID: 7700) }
+        #expect(await stub.calls.allSatisfy { $0.host == "metron.cloud" })
+    }
+
+    @Test func aRepeatingNextStops() async {
+        let stub = StubHTTPClient([
+            StubURL.metronIssueList(7702): .fixture("metron-issue-list-loop.json"),
+        ])
+        await #expect(throws: LookupError.decoding) { try await client(stub).issueList(seriesID: 7702) }
+        #expect(await stub.calls.count == 1)
+    }
 }
