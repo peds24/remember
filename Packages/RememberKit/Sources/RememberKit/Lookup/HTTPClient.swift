@@ -3,14 +3,40 @@ import Foundation
 /// Fetches the body of a URL. The lookup clients take one so tests can swap
 /// in canned responses.
 public protocol HTTPClient: Sendable {
-    func get(_ url: URL) async throws -> Data
+    func get(_ url: URL, headers: [String: String]) async throws -> Data
 }
 
+public extension HTTPClient {
+    func get(_ url: URL) async throws -> Data {
+        try await get(url, headers: [:])
+    }
+}
+
+/// What went wrong with a lookup. A plain set of cases: it never carries a
+/// URL or a header, so a key or login can't leak through an error.
 public enum LookupError: Error, Equatable, Sendable {
     case badStatus(Int)
     case network
     case decoding
     case timedOut
+    /// No Metron username or password saved.
+    case missingLogin
+    /// Metron answered 401.
+    case unauthorized
+    /// Metron answered 429.
+    case busy
+
+    /// What the add screen shows for a Metron problem: on its own for a
+    /// barcode lookup, or as a note above the books for a title search.
+    public func userMessage(forUPC: Bool) -> String {
+        switch self {
+        case .missingLogin:
+            forUPC ? "Single issues need a Metron login" : "Series results need a Metron login"
+        case .unauthorized: "Metron didn't accept your login"
+        case .busy: "Metron is busy, try again in a minute"
+        default: "Couldn't reach Metron"
+        }
+    }
 }
 
 /// The real client. Gives up after 5 seconds with no data, and sends a
@@ -22,10 +48,15 @@ public struct URLSessionHTTPClient: HTTPClient {
         self.session = session
     }
 
-    public func get(_ url: URL) async throws -> Data {
+    public func get(_ url: URL, headers: [String: String]) async throws -> Data {
         var request = URLRequest(url: url)
         request.timeoutInterval = 5
         request.setValue("Remember (macOS)", forHTTPHeaderField: "User-Agent")
+        // Authorization is one of URLSession's reserved headers, but setting
+        // it by hand is expected to work for Basic auth (manual check M1).
+        for (name, value) in headers {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
 
         let data: Data
         let response: URLResponse

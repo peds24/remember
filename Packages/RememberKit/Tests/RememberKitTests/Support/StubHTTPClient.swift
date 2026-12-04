@@ -28,6 +28,8 @@ actor StubHTTPClient: HTTPClient {
 
     private var routes: [Key: Response] = [:]
     private(set) var calls: [URL] = []
+    /// The headers of each call, in the same order as `calls`.
+    private(set) var headers: [[String: String]] = []
 
     init(_ routes: [String: Response] = [:]) {
         for (url, response) in routes {
@@ -35,8 +37,9 @@ actor StubHTTPClient: HTTPClient {
         }
     }
 
-    func get(_ url: URL) async throws -> Data {
+    func get(_ url: URL, headers: [String: String]) async throws -> Data {
         calls.append(url)
+        self.headers.append(headers)
         guard let response = routes[Key(url)] else { throw LookupError.network }
         return try await answer(response)
     }

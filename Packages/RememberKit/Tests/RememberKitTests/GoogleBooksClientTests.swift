@@ -55,4 +55,19 @@ import Testing
         _ = try? await GoogleBooksClient(http: stub).search(title: "C++ Primer")
         #expect(await stub.calls.last?.absoluteString.contains("C%2B%2B") == true)
     }
+
+    @Test func keyIsSentWhenSet() async {
+        let stub = StubHTTPClient()
+        let store = InMemoryCredentialStore([.googleBooksKey: "test-key"])
+        _ = try? await GoogleBooksClient(http: stub, credentials: store).search(title: "dune")
+        #expect(await stub.calls.last?.query?.contains("key=test-key") == true)
+    }
+
+    @Test func noKeyWhenBlankOrMissing() async {
+        let stub = StubHTTPClient()
+        _ = try? await GoogleBooksClient(http: stub).search(title: "dune")
+        _ = try? await GoogleBooksClient(http: stub, credentials: InMemoryCredentialStore([.googleBooksKey: "  "]))
+            .search(title: "dune")
+        #expect(await stub.calls.allSatisfy { $0.query?.contains("key=") != true })
+    }
 }
