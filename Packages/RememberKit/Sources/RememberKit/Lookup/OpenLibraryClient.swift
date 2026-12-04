@@ -11,21 +11,20 @@ public struct OpenLibraryClient: Sendable {
     // MARK: Title search
 
     public func search(title: String) async throws -> [BookCandidate] {
-        var parts = URLComponents(string: "https://openlibrary.org/search.json")!
-        parts.queryItems = [
+        let url = queryURL("https://openlibrary.org/search.json", [
             URLQueryItem(name: "q", value: title),
             URLQueryItem(name: "limit", value: "10"),
             URLQueryItem(name: "fields",
                          value: "key,title,author_name,first_publish_year,number_of_pages_median,isbn,cover_i"),
-        ]
-        let response = try decode(SearchResponse.self, from: try await http.get(parts.url!))
+        ])
+        let response = try decode(SearchResponse.self, from: try await http.get(url))
         return response.docs.prefix(10).compactMap { doc in
             guard let title = doc.title else { return nil }
             return BookCandidate(
                 title: title,
                 author: (doc.author_name ?? []).joined(separator: ", "),
                 isbn: doc.isbn?.first { $0.count == 13 && ISBN.normalize($0) == $0 },
-                pageCount: doc.number_of_pages_median,
+                pageCount: positive(doc.number_of_pages_median),
                 coverURL: Self.coverURL(doc.cover_i),
                 year: doc.first_publish_year,
                 source: .openLibrary,
@@ -57,7 +56,7 @@ public struct OpenLibraryClient: Sendable {
             title: title,
             author: names.joined(separator: ", "),
             isbn: isbn13,
-            pageCount: edition.number_of_pages,
+            pageCount: positive(edition.number_of_pages),
             coverURL: Self.coverURL(edition.covers?.first { $0 > 0 }),
             year: Self.year(in: edition.publish_date),
             source: .openLibrary,

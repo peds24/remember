@@ -49,3 +49,19 @@ func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
         throw LookupError.decoding
     }
 }
+
+/// Builds a URL with query items. URLComponents leaves "+" alone, but both
+/// APIs read it as a space, so "C++" would be searched as "C  ".
+func queryURL(_ base: String, _ items: [URLQueryItem]) -> URL {
+    var parts = URLComponents(string: base)!
+    parts.queryItems = items
+    parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+    return parts.url!
+}
+
+/// Providers sometimes say 0 pages. Treat that as unknown, since a saved
+/// count has to be 1 or more.
+func positive(_ count: Int?) -> Int? {
+    guard let count, count > 0 else { return nil }
+    return count
+}

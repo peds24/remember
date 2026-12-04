@@ -18,12 +18,11 @@ public struct GoogleBooksClient: Sendable {
     }
 
     private func volumes(query: String) async throws -> [BookCandidate] {
-        var parts = URLComponents(string: "https://www.googleapis.com/books/v1/volumes")!
-        parts.queryItems = [
+        let url = queryURL("https://www.googleapis.com/books/v1/volumes", [
             URLQueryItem(name: "q", value: query),
             URLQueryItem(name: "maxResults", value: "10"),
-        ]
-        let response = try decode(Response.self, from: try await http.get(parts.url!))
+        ])
+        let response = try decode(Response.self, from: try await http.get(url))
         return (response.items ?? []).prefix(10).compactMap(Self.candidate)
     }
 
@@ -34,7 +33,7 @@ public struct GoogleBooksClient: Sendable {
             title: title,
             author: (info.authors ?? []).joined(separator: ", "),
             isbn: isbn(info.industryIdentifiers ?? []),
-            pageCount: info.pageCount,
+            pageCount: positive(info.pageCount),
             coverURL: coverURL(info.imageLinks?.thumbnail),
             year: year(info.publishedDate),
             source: .googleBooks,

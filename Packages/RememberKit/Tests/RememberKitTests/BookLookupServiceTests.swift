@@ -109,4 +109,17 @@ import Testing
         let stub = StubHTTPClient([url.absoluteString: .delayed(.seconds(1), then: .fixture("ol-author-andy-weir.json"))])
         #expect(await service(stub, coverDeadline: .milliseconds(100)).downloadCover(url) == nil)
     }
+
+    @Test func cancelledLookupDoesNotTryGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .delayed(.seconds(1), then: .fixture("ol-search-empty.json")),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        let lookup = service(stub)
+        let task = Task { await lookup.lookup(query) }
+        try? await Task.sleep(for: .milliseconds(50))
+        task.cancel()
+        #expect(await task.value == .nothing)
+        #expect(await stub.calls.allSatisfy { $0.host != "www.googleapis.com" })
+    }
 }

@@ -43,4 +43,16 @@ import Testing
         #expect(results[1].year == 2021)
         #expect(results[1].coverURL == nil)
     }
+
+    @Test func zeroPageCountBecomesNil() async throws {
+        let gb = client([StubURL.gbISBN: .fixture("gb-zero-pages.json")])
+        let book = try #require(try await gb.lookup(isbn13: "9780593135204").first)
+        #expect(book.pageCount == nil)
+    }
+
+    @Test func plusInATitleIsEscaped() async {
+        let stub = StubHTTPClient()
+        _ = try? await GoogleBooksClient(http: stub).search(title: "C++ Primer")
+        #expect(await stub.calls.last?.absoluteString.contains("C%2B%2B") == true)
+    }
 }

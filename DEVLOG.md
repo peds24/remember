@@ -218,6 +218,38 @@ Tests: 52 (Values, ISBN, ProgressValidator, LibraryError, Library)
 Next: step 2, book lookup (Open Library + Google Books)
 ```
 
+### 2026-12-04: Build step 2, book lookup
+
+**What happened:**
+- Added the lookup side of RememberKit: an HTTP client, an Open Library client, a Google Books client, and `BookLookupService`, which tries Open Library first and falls back to Google.
+- Typing an ISBN (10 or 13, hyphens fine) looks up that exact edition. Anything else is a title search.
+- Recorded real Open Library responses as test fixtures. Tests went from 52 to 80, all passing.
+- A review caught three things I fixed: a "+" in a title (like "C++") was being sent as a space, a provider saying 0 pages would have made saving fail, and a cancelled search would still go on to ask Google.
+- Ran it once against the real Open Library: title search, ISBN lookup, and the cover download all worked.
+
+**Design Decisions:**
+
+*Why are the Google Books fixtures hand-written?*
+Google's keyless API answered 429 (daily quota used up) to every request today, even plain ones. So I wrote the four Google fixtures by hand in the shape their docs give, and each file says so in a `_note` field. They should get re-recorded once the quota resets. It's also a reminder that the Google fallback won't always be there. Open Library has to carry most lookups.
+
+*Why does every provider get its own deadline?*
+If Open Library hangs, I don't want to sit there. It gets 8 seconds, then Google gets its own 8. Covers get 5. Anything that fails or runs out of time just falls through to the next option, and the lookup never throws, so the add screen only has to handle "found" or "nothing".
+
+*Why does a failed author fetch still return the book?*
+The ISBN path needs extra requests for author names. If one fails, I'd rather get the book with a blank author and fix it in Edit book than get nothing.
+
+**Architecture state after this session:**
+```
+Packages/RememberKit
+  Models/      RememberSchemaV1 (Book, Reading, Entry), helpers, stored enums
+  Persistence/ ModelContainerFactory (~/Library/Application Support/Remember/Remember.store)
+  Lookup/      ISBN, BookCandidate, HTTPClient, OpenLibraryClient, GoogleBooksClient, BookLookupService
+  Entries/     ProgressValidator
+  Library/     Library, LibraryError, LibraryOrdering
+Tests: 80 (+ OpenLibraryClient, GoogleBooksClient, BookLookupService, with a stub HTTP client and fixtures)
+Next: step 3, logic (stats, command parsing, entry exit guard, navigator, add-book flow)
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title

@@ -86,4 +86,10 @@ import Testing
             try await ol.lookup(isbn13: "9780593135204")
         }
     }
+
+    @Test func plusInATitleIsEscaped() async {
+        let stub = StubHTTPClient()
+        _ = try? await OpenLibraryClient(http: stub).search(title: "C++ Primer")
+        #expect(await stub.calls.last?.absoluteString.contains("C%2B%2B") == true)
+    }
 }

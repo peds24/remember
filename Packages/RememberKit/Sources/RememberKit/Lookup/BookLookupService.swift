@@ -8,6 +8,8 @@ public enum LookupResult: Equatable, Sendable {
 
 /// Looks a book up on Open Library first and Google Books second, each under
 /// its own deadline. Never throws: anything that goes wrong ends as `.nothing`.
+/// A cancelled lookup also returns `.nothing`, so callers check
+/// `Task.isCancelled` before showing the result.
 public final class BookLookupService: Sendable {
     private let openLibrary: OpenLibraryClient
     private let googleBooks: GoogleBooksClient
@@ -48,6 +50,9 @@ public final class BookLookupService: Sendable {
             return .found(Array(books.prefix(10)))
         }
 
+        // A cancelled lookup was replaced by a newer one. Don't spend a
+        // Google request on it.
+        if Task.isCancelled { return .nothing }
         let googleBooks = self.googleBooks
         let fromGoogle = try? await withDeadline(providerDeadline) {
             if let isbn { try await googleBooks.lookup(isbn13: isbn) }
