@@ -188,6 +188,36 @@ docs/design/editor.md    editor design, reviewed (5 stages + Stage 9 re-run), fi
 Next: build v1-core step 1 (editor plan runs after v1-core step 6)
 ```
 
+### 2026-12-02: Build step 1, RememberKit core
+
+**What happened:**
+- Started the code. `Packages/RememberKit` now has the data models (book, reading, entry), the local store, ISBN handling, stopping-point checks, and `Library`, which makes every data change.
+- Built test-first: 52 tests, all passing, no warnings. A fresh reviewer read the whole branch and called it ready to merge.
+- Branch `build/step1-rememberkit-core`.
+
+**Design Decisions:**
+
+*Why are the models nested in a "V1" schema?*
+So when comics (or anything else) change the data later, there's a clean version to migrate from instead of guessing.
+
+*Why does every Library change save right away?*
+My Mac is the only copy of my notes. Saving after every change means a crash loses as little as possible.
+
+**Open for later:**
+- If I re-add a book I *stopped* (not finished), the duplicate check still calls it "finished". Needs a call before the add screen gets built in step 3.
+
+**Architecture state after this session:**
+```
+Packages/RememberKit
+  Models/      RememberSchemaV1 (Book, Reading, Entry), helpers, stored enums
+  Persistence/ ModelContainerFactory (~/Library/Application Support/Remember/Remember.store)
+  Lookup/      ISBN, BookCandidate
+  Entries/     ProgressValidator
+  Library/     Library, LibraryError, LibraryOrdering
+Tests: 52 (Values, ISBN, ProgressValidator, LibraryError, Library)
+Next: step 2, book lookup (Open Library + Google Books)
+```
+
 <!-- TEMPLATE: copy this block to start a new session entry
 
 ### YYYY-MM-DD: Session Title
