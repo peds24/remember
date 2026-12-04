@@ -1,0 +1,7 @@
+{
+ "_note": "Hand-written in the shape of Metron's API v1 response. No Metron login was available on 2026-12-04, so this wasn't recorded; the IDs and the UPC are made up. Re-record with the curl command in comics.md entry C9.",
+ "count": 0,
+ "next": null,
+ "previous": null,
+ "results": []
+}

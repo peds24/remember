@@ -72,4 +72,11 @@ enum StubURL {
         "https://www.googleapis.com/books/v1/volumes?q=\(q)&maxResults=10"
     }
     static let gbISBN = gbSearch("isbn:9780593135204")
+
+    static let metronBase = "https://metron.cloud/api"
+    static func metronUPC(_ code: String) -> String { "\(metronBase)/issue/?upc=\(code)" }
+    static func metronIssue(_ id: Int) -> String { "\(metronBase)/issue/\(id)/" }
+    static func metronSeriesSearch(_ name: String) -> String { "\(metronBase)/series/?name=\(name)" }
+    static func metronSeries(_ id: Int) -> String { "\(metronBase)/series/\(id)/" }
+    static func metronIssueList(_ id: Int) -> String { "\(metronBase)/series/\(id)/issue_list/" }
 }

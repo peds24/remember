@@ -1,0 +1,198 @@
+import Foundation
+import Testing
+@testable import RememberKit
+
+@Suite struct LookupServiceTests {
+    private let query = "project hail mary"
+
+    private func service(_ stub: StubHTTPClient,
+                         credentials: InMemoryCredentialStore = InMemoryCredentialStore(),
+                         providerDeadline: Duration = .seconds(8),
+                         coverDeadline: Duration = .seconds(5)) -> LookupService {
+        LookupService(openLibrary: OpenLibraryClient(http: stub),
+                      googleBooks: GoogleBooksClient(http: stub),
+                      metron: MetronClient(http: stub, credentials: credentials),
+                      http: stub,
+                      providerDeadline: providerDeadline,
+                      coverDeadline: coverDeadline)
+    }
+
+    private func sources(_ result: LookupResults) -> Set<BookSource> {
+        Set(result.books.map(\.source))
+    }
+
+    private let login = InMemoryCredentialStore([.metronUsername: "reader", .metronPassword: "secret"])
+
+    // MARK: Fallback
+
+    @Test func openLibraryHitSkipsGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .fixture("ol-search-project-hail-mary.json"),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        let result = await service(stub).lookup(query)
+        #expect(sources(result) == [.openLibrary])
+        #expect(await stub.calls.allSatisfy { $0.host != "www.googleapis.com" })
+    }
+
+    @Test func openLibraryErrorFallsBackToGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .error(.network),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        #expect(sources(await service(stub).lookup(query)) == [.googleBooks])
+    }
+
+    @Test func openLibraryEmptyFallsBackToGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .fixture("ol-search-empty.json"),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        #expect(sources(await service(stub).lookup(query)) == [.googleBooks])
+    }
+
+    @Test func bothEmptyIsNothing() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .fixture("ol-search-empty.json"),
+            StubURL.gbSearch(query): .fixture("gb-empty.json"),
+        ])
+        let result = await service(stub).lookup(query)
+        #expect(result.isEmpty)
+        #expect(result.metronProblem == .missingLogin)
+    }
+
+    @Test func slowOpenLibraryFallsBackToGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .delayed(.seconds(1), then: .fixture("ol-search-project-hail-mary.json")),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        let clock = ContinuousClock()
+        let start = clock.now
+        let result = await service(stub, providerDeadline: .milliseconds(100)).lookup(query)
+        #expect(sources(result) == [.googleBooks])
+        #expect(clock.now - start < .milliseconds(900))
+    }
+
+    @Test func blankQueryIsNothingWithoutRequests() async {
+        let stub = StubHTTPClient()
+        #expect(await service(stub).lookup("   ") == LookupResults())
+        #expect(await stub.calls.isEmpty)
+    }
+
+    // MARK: ISBN path
+
+    @Test func isbnQueryUsesTheIsbnLookup() async throws {
+        let stub = StubHTTPClient([
+            StubURL.olEdition: .fixture("ol-edition-9780593135204.json"),
+            StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+        ])
+        let result = await service(stub).lookup("978-0-593-13520-4")
+        #expect(result.books.count == 1)
+        #expect(result.metronProblem == nil)
+        #expect(await stub.calls.contains { $0.path == "/isbn/9780593135204.json" })
+    }
+
+    // MARK: Covers
+
+    @Test func coverFailureIsNil() async {
+        let url = URL(string: "https://covers.openlibrary.org/b/id/1-M.jpg")!
+        let stub = StubHTTPClient([url.absoluteString: .error(.network)])
+        #expect(await service(stub).downloadCover(url) == nil)
+    }
+
+    @Test func coverReturnsTheBytes() async {
+        let url = URL(string: "https://covers.openlibrary.org/b/id/1-M.jpg")!
+        let stub = StubHTTPClient([url.absoluteString: .fixture("ol-author-andy-weir.json")])
+        #expect(await service(stub).downloadCover(url)?.isEmpty == false)
+    }
+
+    @Test func slowCoverIsNil() async {
+        let url = URL(string: "https://covers.openlibrary.org/b/id/1-M.jpg")!
+        let stub = StubHTTPClient([url.absoluteString: .delayed(.seconds(1), then: .fixture("ol-author-andy-weir.json"))])
+        #expect(await service(stub, coverDeadline: .milliseconds(100)).downloadCover(url) == nil)
+    }
+
+    @Test func cancelledLookupDoesNotTryGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .delayed(.seconds(1), then: .fixture("ol-search-empty.json")),
+            StubURL.gbSearch(query): .fixture("gb-search-project-hail-mary.json"),
+        ])
+        let lookup = service(stub)
+        let task = Task { await lookup.lookup(query) }
+        try? await Task.sleep(for: .milliseconds(50))
+        task.cancel()
+        #expect(await task.value.isEmpty)
+        #expect(await stub.calls.allSatisfy { $0.host != "www.googleapis.com" })
+    }
+
+    // MARK: Comics
+
+    @Test func seventeenDigitUPCGoesToMetronOnly() async {
+        let stub = StubHTTPClient([
+            StubURL.metronUPC("76194138741301411"): .fixture("metron-upc-absolute-batman-1.json"),
+            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
+        ])
+        let result = await service(stub, credentials: login).lookup("761941387413 01411")
+        #expect(result.issues.map(\.label) == ["1"])
+        #expect(result.books.isEmpty)
+        #expect(await stub.calls.allSatisfy { $0.host == "metron.cloud" })
+    }
+
+    @Test func twelveDigitUPCGivesEveryIssue() async {
+        let stub = StubHTTPClient([
+            StubURL.metronUPC("761941387413"): .fixture("metron-upc-12-digit.json"),
+            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
+            StubURL.metronIssue(152099): .fixture("metron-issue-152099.json"),
+        ])
+        let result = await service(stub, credentials: login).lookup("761941387413")
+        #expect(result.issues.map(\.metronID) == [152001, 152099])
+    }
+
+    @Test func unknownUPCIsEmptyWithNoProblem() async {
+        let stub = StubHTTPClient([StubURL.metronUPC("036000291452"): .fixture("metron-upc-empty.json")])
+        let result = await service(stub, credentials: login).lookup("036000291452")
+        #expect(result.isEmpty)
+        #expect(result.metronProblem == nil)
+    }
+
+    @Test func upcWithNoLoginIsMissingLogin() async {
+        let stub = StubHTTPClient()
+        let result = await service(stub).lookup("76194138741301411")
+        #expect(result.isEmpty)
+        #expect(result.metronProblem == .missingLogin)
+        #expect(await stub.calls.isEmpty)
+    }
+
+    @Test func titleSearchReturnsBooksAndSeries() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch("absolute batman"): .fixture("ol-search-project-hail-mary.json"),
+            StubURL.metronSeriesSearch("absolute batman"): .fixture("metron-series-search-absolute-batman.json"),
+        ])
+        let result = await service(stub, credentials: login).lookup("absolute batman")
+        #expect(!result.books.isEmpty)
+        #expect(result.series.first?.name == "Absolute Batman")
+        #expect(result.metronProblem == nil)
+    }
+
+    @Test func slowMetronStillReturnsBooks() async {
+        let stub = StubHTTPClient([
+            StubURL.olSearch(query): .fixture("ol-search-project-hail-mary.json"),
+            StubURL.metronSeriesSearch(query): .delayed(.seconds(2), then: .fixture("metron-series-search-absolute-batman.json")),
+        ])
+        let result = await service(stub, credentials: login, providerDeadline: .milliseconds(150)).lookup(query)
+        #expect(!result.books.isEmpty)
+        #expect(result.series.isEmpty)
+        #expect(result.metronProblem == .timedOut)
+    }
+
+    @Test func issueListAndSeriesDetail() async {
+        let stub = StubHTTPClient([
+            StubURL.metronIssueList(7700): .fixture("metron-issue-list-7700.json"),
+            StubURL.metronSeries(7700): .fixture("metron-series-7700.json"),
+        ])
+        let lookup = service(stub, credentials: login)
+        #expect(await lookup.issueList(seriesID: "7700")?.items.count == 6)
+        #expect(await lookup.seriesDetail(id: 7700)?.publisher == "DC Comics")
+        #expect(await lookup.issueList(seriesID: "not-a-number") == nil)
+    }
+}
