@@ -1,0 +1,5 @@
+{
+ "_note": "Hand-written in the shape of the Books API v1 volumes response. Google's keyless quota returned 429 on 2026-12-04, so this wasn't recorded. Re-record with the curl command in v1-core.md entry 17.",
+ "kind": "books#volumes",
+ "totalItems": 0
+}
