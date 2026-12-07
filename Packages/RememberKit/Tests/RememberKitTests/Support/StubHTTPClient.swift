@@ -1,0 +1,72 @@
+import Foundation
+@testable import RememberKit
+
+/// Answers requests from canned responses. A request matches a registered URL
+/// when the host, the path, and the set of decoded query items are equal.
+actor StubHTTPClient: HTTPClient {
+    indirect enum Response: Sendable {
+        case fixture(String)
+        case error(LookupError)
+        case delayed(Duration, then: Response)
+    }
+
+    private struct Key: Hashable {
+        let host: String
+        let path: String
+        let query: Set<String>
+
+        init(_ url: URL) {
+            let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            host = parts?.host ?? ""
+            path = parts?.path ?? ""
+            query = Set((parts?.queryItems ?? []).map { item in
+                let value = (item.value ?? "").replacingOccurrences(of: "+", with: " ")
+                return item.name + "=" + (value.removingPercentEncoding ?? value)
+            })
+        }
+    }
+
+    private var routes: [Key: Response] = [:]
+    private(set) var calls: [URL] = []
+
+    init(_ routes: [String: Response] = [:]) {
+        for (url, response) in routes {
+            self.routes[Key(URL(string: url)!)] = response
+        }
+    }
+
+    func get(_ url: URL) async throws -> Data {
+        calls.append(url)
+        guard let response = routes[Key(url)] else { throw LookupError.network }
+        return try await answer(response)
+    }
+
+    private func answer(_ response: Response) async throws -> Data {
+        switch response {
+        case .fixture(let name):
+            let url = Bundle.module.url(forResource: name, withExtension: nil,
+                                        subdirectory: "Fixtures")!
+            return try Data(contentsOf: url)
+        case .error(let error):
+            throw error
+        case .delayed(let delay, let next):
+            try await Task.sleep(for: delay)
+            return try await answer(next)
+        }
+    }
+}
+
+/// The request URLs the lookup tests register.
+enum StubURL {
+    static let olFields = "fields=key,title,author_name,first_publish_year,number_of_pages_median,isbn,cover_i"
+    static func olSearch(_ q: String) -> String {
+        "https://openlibrary.org/search.json?q=\(q)&limit=10&\(olFields)"
+    }
+    static let olEdition = "https://openlibrary.org/isbn/9780593135204.json"
+    static let olWork = "https://openlibrary.org/works/OL21745884W.json"
+    static let olAuthor = "https://openlibrary.org/authors/OL7234434A.json"
+    static func gbSearch(_ q: String) -> String {
+        "https://www.googleapis.com/books/v1/volumes?q=\(q)&maxResults=10"
+    }
+    static let gbISBN = gbSearch("isbn:9780593135204")
+}
