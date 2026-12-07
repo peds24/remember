@@ -99,12 +99,32 @@ final class FakeHost: NavigatorHost {
     @Test func aSecondRequestWhilePendingIsDropped() throws {
         _ = try openEntry("Rocky!")
         navigator.navigate(to: .book(other.id))
-        #expect(navigator.requestExit(for: .navigate(.none)) == .blocked)
+        #expect(navigator.requestExit(for: .navigate(.none)) == .dropped)
         guard case .navigate(let destination)? = navigator.pendingExit?.reason else {
             Issue.record("expected the first reason"); return
         }
         #expect(destination == .book(other.id))
         #expect(host.showMainWindowCalls == 1)
+    }
+
+    @Test func aBlankEntryDeletedBeforeACommandLandsOnItsBook() throws {
+        _ = try openEntry()
+        navigator.requestExit(for: .command {})
+        #expect(navigator.selection == .book(book.id))
+    }
+
+    @Test func deletedInTheSheetBeforeACommandLandsOnTheBook() throws {
+        _ = try openEntry("Rocky!")
+        navigator.requestExit(for: .command {})
+        navigator.resolvePendingExit(.deleted)
+        #expect(navigator.selection == .book(book.id))
+    }
+
+    @Test func aQuitWhileAnotherExitIsPendingIsDropped() throws {
+        _ = try openEntry("Rocky!")
+        navigator.navigate(to: .book(other.id))
+        #expect(navigator.requestExit(for: .quit) == .dropped)
+        #expect(host.terminateReplies.isEmpty)
     }
 
     // MARK: Resolving

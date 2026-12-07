@@ -187,9 +187,18 @@ import Testing
 
     // MARK: Comics (C17)
 
-    @Test func aUPCGoesStraightToTheIssueThenMarkRead() async throws {
+    @Test func aUPCWithOneIssueStillShowsResults() async throws {
         let (flow, _) = flow(Self.upc, upcRoutes)
         await flow.start()
+        guard case .results = flow.state else { Issue.record("expected .results"); return }
+        #expect(flow.results.issues.count == 1)
+        #expect(try bookCount() == 0)
+    }
+
+    @Test func aUPCIssueThenMarkRead() async throws {
+        let (flow, _) = flow(Self.upc, upcRoutes)
+        await flow.start()
+        await flow.pick(issue: flow.results.issues[0])
         guard case .askIssue(let bookID, let issue) = flow.state else { Issue.record("expected .askIssue"); return }
         #expect(issue.label == "1")
         let book = try #require(try library.book(id: bookID))
@@ -209,6 +218,7 @@ import Testing
     @Test func answerIssueWrite() async throws {
         let (flow, _) = flow(Self.upc, upcRoutes)
         await flow.start()
+        await flow.pick(issue: flow.results.issues[0])
         await flow.refreshTask?.value
         flow.answerIssue(.write)
         guard case .done(.entry(let id)) = flow.state else { Issue.record("expected .done(.entry)"); return }
@@ -246,6 +256,7 @@ import Testing
             writers: "", issues: nil, cover: nil)
         let (flow, _) = flow(Self.upc, upcRoutes)
         await flow.start()
+        await flow.pick(issue: flow.results.issues[0])
         guard case .duplicate(.current, .issue) = flow.state else { Issue.record("expected .duplicate"); return }
         flow.logIssue()
         guard case .askIssue(let bookID, _) = flow.state else { Issue.record("expected .askIssue"); return }
@@ -261,6 +272,7 @@ import Testing
         try library.stopReading(existing)
         let (flow, _) = flow(Self.upc, upcRoutes)
         await flow.start()
+        await flow.pick(issue: flow.results.issues[0])
         guard case .duplicate(.finished, .issue) = flow.state else { Issue.record("expected .duplicate"); return }
         flow.resumeExisting()
         guard case .askIssue(let bookID, _) = flow.state else { Issue.record("expected .askIssue"); return }
@@ -328,5 +340,56 @@ import Testing
         guard case .askWrite(let book) = flow.state else { Issue.record("expected .askWrite"); return }
         #expect(book.isSeries)
         #expect(book.source == "manual")
+    }
+
+    // MARK: Re-entry and cancel
+
+    private var slowSeriesRoutes: [String: StubHTTPClient.Response] {
+        var routes = upcRoutes
+        routes[StubURL.metronSeries(7700)] = .delayed(.milliseconds(200), then: .fixture("metron-series-7700.json"))
+        return routes
+    }
+
+    private let batman = SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024,
+                                         publisher: nil, issueCount: 14)
+
+    @Test func cancelDuringASaveSavesNothing() async throws {
+        let (flow, _) = flow("absolute batman", slowSeriesRoutes)
+        let batman = self.batman
+        let task = Task { await flow.pick(series: batman) }
+        try await Task.sleep(for: .milliseconds(50))
+        flow.cancel()
+        await task.value
+        await flow.refreshTask?.value
+        #expect(flow.state.destination == previous)
+        #expect(try bookCount() == 0)
+    }
+
+    @Test func aDoublePickSavesOneSeries() async throws {
+        let (flow, _) = flow("absolute batman", slowSeriesRoutes)
+        let batman = self.batman
+        let first = Task { await flow.pick(series: batman) }
+        let second = Task { await flow.pick(series: batman) }
+        await first.value
+        await second.value
+        await flow.refreshTask?.value
+        #expect(try bookCount() == 1)
+    }
+
+    @Test func cancelDuringTheLookupKeepsTheCancel() async throws {
+        var routes = bookRoutes
+        routes[StubURL.olSearch(Self.phm)] = .delayed(.milliseconds(200), then: .fixture("ol-search-project-hail-mary.json"))
+        let (flow, _) = flow(Self.phm, routes)
+        let task = Task { await flow.start() }
+        try await Task.sleep(for: .milliseconds(50))
+        flow.cancel()
+        await task.value
+        #expect(flow.state.destination == previous)
+    }
+
+    @Test func aQueryWithATrailingNewlineIsStillAUPC() async {
+        let (flow, _) = flow(Self.upc + "\n", upcRoutes, credentials: InMemoryCredentialStore())
+        await flow.start()
+        guard case .needsMetronLogin = flow.state else { Issue.record("expected .needsMetronLogin"); return }
     }
 }

@@ -63,7 +63,7 @@ public final class AddBookFlow {
 
     public init(query: String, previous: Destination, lookup: LookupService, library: Library,
                 refresher: IssueListRefresher) {
-        self.query = query
+        self.query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         self.previous = previous
         self.lookup = lookup
         self.library = library
@@ -72,13 +72,15 @@ public final class AddBookFlow {
 
     // MARK: Searching
 
-    /// Runs the lookup. A barcode with exactly one issue goes straight to
-    /// that issue.
+    /// Runs the lookup. A cancel while it runs wins, and the results are
+    /// dropped.
     public func start() async {
         state = .searching
         error = nil
         metronNote = nil
-        results = await lookup.lookup(query)
+        let found = await lookup.lookup(query)
+        guard case .searching = state, !Task.isCancelled else { return }
+        results = found
 
         let isUPC = ISBN.normalize(query) == nil && UPC.normalize(query) != nil
         if isUPC {
@@ -88,9 +90,6 @@ public final class AddBookFlow {
             }
             if let problem = results.metronProblem {
                 error = problem.userMessage(forUPC: true)
-            } else if results.issues.count == 1 {
-                await pick(issue: results.issues[0])
-                return
             }
         } else if let problem = results.metronProblem {
             metronNote = problem.userMessage(forUPC: false)
@@ -106,6 +105,7 @@ public final class AddBookFlow {
     }
 
     public func pick(series: SeriesCandidate) async {
+        guard case .results = state else { return }
         origin = .results
         if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
             state = .duplicate(match, .series(series))
@@ -115,6 +115,7 @@ public final class AddBookFlow {
     }
 
     public func pick(issue: IssueCandidate) async {
+        guard case .results = state else { return }
         origin = .results
         let series = issue.series
         if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
@@ -210,6 +211,7 @@ public final class AddBookFlow {
         var cover: Data?
         if origin == .results, let url = candidate.coverURL {
             cover = await lookup.downloadCover(url)
+            guard stillSaving else { return }
         }
         do {
             let book = try library.addBook(candidate, unit: unit, chapterCount: chapterCount, cover: cover,
@@ -283,7 +285,9 @@ public final class AddBookFlow {
     private func save(series: SeriesCandidate) async {
         state = .saving
         var merged = series
-        if let detail = await lookup.seriesDetail(id: series.metronID) {
+        let detail = await lookup.seriesDetail(id: series.metronID)
+        guard stillSaving else { return }
+        if let detail {
             merged.publisher = detail.publisher ?? series.publisher
             merged.startYear = series.startYear ?? detail.startYear
         }
@@ -308,11 +312,19 @@ public final class AddBookFlow {
             series.startYear = series.startYear ?? detail.startYear
         }
         let coverData = await cover
+        guard stillSaving else { return }
         attempt {
             let book = try library.addSeries(series, writers: issue.writers, issues: nil, cover: coverData)
             startRefresh(book)
             state = .askIssue(bookID: book.id, issue)
         }
+    }
+
+    /// False once a cancel or back moved the flow on during an await, so
+    /// nothing gets saved behind my back.
+    private var stillSaving: Bool {
+        if case .saving = state, !Task.isCancelled { return true }
+        return false
     }
 
     private func saveManualSeries(name: String, publisher: String?) {

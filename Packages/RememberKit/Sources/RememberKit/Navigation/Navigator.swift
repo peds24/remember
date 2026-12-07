@@ -18,7 +18,11 @@ public enum ExitReason {
 
 public enum ExitResult: Equatable, Sendable {
     case allowed
+    /// The guard is asking; the reason runs after the sheet closes.
     case blocked
+    /// Another exit is already waiting on the sheet, so this one was
+    /// ignored. A quit answers `.terminateCancel`.
+    case dropped
 }
 
 /// A leave that's waiting on the "Where did you stop?" or "Which issue?"
@@ -98,7 +102,7 @@ public final class Navigator {
     /// other request is dropped.
     @discardableResult
     public func requestExit(for reason: ExitReason) -> ExitResult {
-        guard pendingExit == nil else { return .blocked }
+        guard pendingExit == nil else { return .dropped }
         try? library.save()
 
         let entry = selectedEntry
@@ -108,7 +112,7 @@ public final class Navigator {
             carryOut(reason, after: false)
             return .allowed
         case .deleteThenLeave:
-            if let entry { try? library.delete(entry) }
+            if let entry { deleteAndShowBook(entry) }
             carryOut(reason, after: false)
             return .allowed
         case .askForProgress, .askForIssue:
@@ -149,7 +153,9 @@ public final class Navigator {
                 case .savedIssue(let label):
                     try library.setIssue(label, on: entry)
                 case .deleted:
+                    let bookID = entry.book?.id
                     try library.delete(entry)
+                    if let bookID { selection = .book(bookID) }
                 case .cancelled:
                     break
                 }
@@ -200,6 +206,14 @@ public final class Navigator {
         } catch {
             lastError = Self.libraryError(error)
         }
+    }
+
+    /// Deletes the selected entry and lands on its book, so a command that
+    /// doesn't navigate never leaves the window on a deleted entry.
+    private func deleteAndShowBook(_ entry: Entry) {
+        let bookID = entry.book?.id
+        guard (try? library.delete(entry)) != nil else { return }
+        if let bookID { selection = .book(bookID) }
     }
 
     private func carryOut(_ reason: ExitReason, after waiting: Bool) {

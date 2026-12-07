@@ -111,4 +111,15 @@ import Testing
         #expect(book.coverImage == Data([9]))
         #expect(await stub.calls.allSatisfy { $0.absoluteString != Self.coverURL })
     }
+
+    @Test func aSeriesDeletedMidRefreshIsLeftAlone() async throws {
+        let stub = StubHTTPClient([Self.listURL: .delayed(.milliseconds(200), then: .fixture("metron-issue-list-7700.json"))])
+        let book = try series(fetchedAt: nil, cover: nil)
+        let refresher = refresher(stub)
+        let task = Task { await refresher.refresh(book) }
+        try await Task.sleep(for: .milliseconds(50))
+        try library.deleteBook(book)
+        await task.value
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Book>()) == 0)
+    }
 }

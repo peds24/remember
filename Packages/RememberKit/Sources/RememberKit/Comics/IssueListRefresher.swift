@@ -33,13 +33,16 @@ public final class IssueListRefresher {
         guard inFlight.insert(id).inserted else { return }
         defer { inFlight.remove(id) }
 
-        guard let list = await lookup.issueList(seriesID: seriesID) else { return }
-        try? library.replaceIssueList(list, on: book)
+        // The series can be deleted while a request is out, so it's fetched
+        // again by ID after each one.
+        guard let list = await lookup.issueList(seriesID: seriesID),
+              let fresh = try? library.book(id: id) else { return }
+        try? library.replaceIssueList(list, on: fresh)
 
-        if book.coverImage == nil, let url = list.items.first?.coverURL,
-           let data = await lookup.downloadCover(url) {
-            try? library.setCoverIfMissing(data, on: book)
-        }
+        guard fresh.coverImage == nil, let url = list.items.first?.coverURL,
+              let data = await lookup.downloadCover(url),
+              let current = try? library.book(id: id) else { return }
+        try? library.setCoverIfMissing(data, on: current)
     }
 
     private func isRefreshable(_ book: Book) -> Bool {
