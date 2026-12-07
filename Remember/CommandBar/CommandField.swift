@@ -43,7 +43,12 @@ struct CommandField: NSViewRepresentable {
         Self.style(field)
         if context.coordinator.focusToken != focusToken {
             context.coordinator.focusToken = focusToken
-            DispatchQueue.main.async { field.window?.makeFirstResponder(field) }
+            DispatchQueue.main.async {
+                field.window?.makeFirstResponder(field)
+                // The field editor exists only now. Style it so an empty
+                // field's cursor matches the Literata placeholder.
+                Self.style(field)
+            }
         }
     }
 
