@@ -301,3 +301,49 @@ Packages/RememberKit
 Tests: 127
 Next: step CB with v1-core step 3 (Library series/marks, NextIssueCheck, IssueListRefresher, stats, navigation, commands, add flow)
 ```
+
+### 2026-12-07: Build step 3 with comics step CB (the logic)
+
+**What happened:**
+- Merged step 2 (#3) and comics CA (#2) into main.
+- Built the RememberKit logic layer with comics in it from the start:
+  - `Library` now has series, marks, issues, resume, and series duplicates.
+  - `NextIssueCheck` and `IssueListRefresher`.
+  - `BookStats` and `ReadingPace`.
+  - `EntryExitGuard` and `Navigator`, with "Which issue?" for series.
+  - `CommandParser` and `BookMatcher`, with `mark`.
+  - `AddBookFlow`, covering books, collected editions, series, and single issues.
+- Tests went from 127 to 268, all passing. RememberKit also builds for the iOS Simulator.
+- The final review caught five real problems, and each one is fixed with a test:
+  - Deleting a blank entry on the way out could leave the window pointing at that deleted entry.
+  - A second ⌘Q while the "Where did you stop?" sheet was up couldn't be told apart from the first, so the quit could hang.
+  - The add flow could still save after I cancelled, or save a series twice on a double-click.
+  - The issue list refresh could write to a series I'd just deleted.
+  - A barcode with exactly one issue got added without me picking it.
+
+**Design Decisions:**
+
+*Why doesn't a single-issue barcode go straight to "Write about #N now?"*
+I tried that first. It skips the step where I confirm it's the right comic, and the comics design says I confirm. Now a barcode always shows its results, even when there's only one.
+
+*Why does the add flow check its state after every request?*
+Cancel and Back happen right away, but a lookup or a cover can still come back later. Each step checks that it's still the step being saved before it writes anything, so a cancelled add never shows up in the library.
+
+**Architecture state after this session:**
+```
+Packages/RememberKit
+  Models/      RememberSchemaV1, helpers (currentStop, navigableEntries), stored enums
+  Persistence/ ModelContainerFactory
+  Lookup/      ISBN, BookCandidate, HTTPClient, OpenLibraryClient, GoogleBooksClient, MetronClient, ComicCandidates, LookupService
+  Comics/      IssueList, UPC, NextIssueCheck, IssueListRefresher
+  Credentials/ CredentialStore
+  Entries/     ProgressValidator
+  Library/     Library (+ series, marks, issues, resume), LibraryError, LibraryOrdering
+  Stats/       BookStats, ReadingPace
+  Navigation/  EntryExitGuard, Navigator
+  Commands/    Command, CommandParser, BookMatcher (+ mark)
+  Adding/      AddBookFlow
+Tests: 268
+Next: v1-core step 4 (app shell) with comics step CC
+Open: where a typed issue that isn't in an old saved list goes (Pedro's call)
+```
