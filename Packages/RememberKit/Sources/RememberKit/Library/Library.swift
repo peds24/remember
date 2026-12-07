@@ -58,7 +58,24 @@ public final class Library {
         }
         let key = LibraryOrdering.normalizedKey(title: candidate.title, author: candidate.author)
         if let possible = books.first(where: {
-            LibraryOrdering.normalizedKey(title: $0.title, author: $0.author) == key
+            !$0.isSeries && LibraryOrdering.normalizedKey(title: $0.title, author: $0.author) == key
+        }) {
+            return .possible(possible)
+        }
+        return nil
+    }
+
+    /// A series with the same Metron ID (hard), or a series with the same
+    /// name once normalized (possible). A manual series passes `metronID: nil`.
+    public func duplicate(ofSeriesNamed name: String, metronID: Int?) throws -> DuplicateMatch? {
+        let books = try allBooks()
+        if let metronID,
+           let hard = books.first(where: { $0.source == BookSource.metron.rawString && $0.sourceID == String(metronID) }) {
+            return hard.isCurrent ? .current(hard) : .finished(hard)
+        }
+        let key = LibraryOrdering.normalizedKey(title: name, author: "")
+        if let possible = books.first(where: {
+            $0.isSeries && LibraryOrdering.normalizedKey(title: $0.title, author: "") == key
         }) {
             return .possible(possible)
         }
@@ -69,7 +86,8 @@ public final class Library {
 
     @discardableResult
     public func addBook(_ candidate: BookCandidate, unit: ProgressUnit, chapterCount: Int?,
-                        cover: Data?) throws -> Book {
+                        cover: Data?, format: BookFormat = .book) throws -> Book {
+        precondition(format != .series, "Series are added with addSeries or addManualSeries.")
         try checkTitle(candidate.title)
         try checkCounts(candidate.pageCount, chapterCount)
 
@@ -81,12 +99,54 @@ public final class Library {
         book.coverImage = cover
         book.source = candidate.source.rawString
         book.sourceID = candidate.sourceID
-        context.insert(book)
+        book.format = format.rawString
+        return try insertWithReading(book)
+    }
 
+    /// A Metron series, tracked by issue. `writers` becomes the author.
+    @discardableResult
+    public func addSeries(_ series: SeriesCandidate, writers: String, issues: IssueList?,
+                          cover: Data?) throws -> Book {
+        try checkTitle(series.name)
+        let book = Book(title: series.name, author: writers)
+        book.format = BookFormat.series.rawString
+        book.progressUnit = ProgressUnit.issue.rawString
+        book.source = BookSource.metron.rawString
+        book.sourceID = String(series.metronID)
+        book.startYear = series.startYear
+        book.publisher = series.publisher
+        book.coverImage = cover
+        if let issues {
+            book.issueList = issues.encoded()
+            book.issueListFetchedAt = .now
+        }
+        return try insertWithReading(book)
+    }
+
+    /// A series typed in by hand. It has no issue list.
+    @discardableResult
+    public func addManualSeries(name: String, publisher: String?) throws -> Book {
+        try checkTitle(name)
+        let book = Book(title: name, author: "")
+        book.format = BookFormat.series.rawString
+        book.progressUnit = ProgressUnit.issue.rawString
+        book.source = BookSource.manual.rawString
+        book.publisher = publisher
+        return try insertWithReading(book)
+    }
+
+    /// Fills in a cover found later. A book that has one keeps it.
+    public func setCoverIfMissing(_ data: Data, on book: Book) throws {
+        guard book.coverImage == nil else { return }
+        book.coverImage = data
+        try save()
+    }
+
+    private func insertWithReading(_ book: Book) throws -> Book {
+        context.insert(book)
         let reading = Reading()
         context.insert(reading)
         reading.book = book
-
         try save()
         return book
     }
@@ -105,7 +165,9 @@ public final class Library {
 
     public func setProgress(_ value: Int, on entry: Entry, raisingTotal: Bool = false) throws {
         guard entry.kindValue != .review else { throw LibraryError.progressOnReview }
+        guard !entry.isMark else { throw LibraryError.progressOnMark }
         guard let book = entry.book else { throw LibraryError.noOpenReading }
+        guard !book.isSeries else { throw LibraryError.useIssue }
 
         if raisingTotal, value > (book.total ?? 0) {
             if book.unit == .chapter { book.chapterCount = value } else { book.pageCount = value }
@@ -118,6 +180,109 @@ public final class Library {
             entry.progressUnit = book.progressUnit
         }
         try save()
+    }
+
+    /// Records "read to here" with no writing. A book needs `value`, checked
+    /// like `setProgress`. A series takes a typed label, or the issue after
+    /// where I stopped when there's no label.
+    @discardableResult
+    public func addMark(on book: Book, value: Int?, label: String?) throws -> Entry {
+        guard let reading = book.openReading else { throw LibraryError.noOpenReading }
+        let mark = Entry(kind: .mark)
+
+        if book.isSeries {
+            let typed = label.map(Self.cleanIssue) ?? ""
+            if typed.isEmpty {
+                guard let next = book.issues?.next(after: book.currentStop(in: reading)?.value) else {
+                    throw LibraryError.issueNeeded
+                }
+                apply(issue: next.label, metronID: next.metronID, to: mark, book: book, reading: reading)
+            } else {
+                apply(issue: typed, metronID: nil, to: mark, book: book, reading: reading)
+            }
+        } else {
+            guard let value else { throw LibraryError.invalidCount }
+            switch ProgressValidator.validate(value, total: book.total, unit: book.unit) {
+            case .failure(let error): throw LibraryError.progress(error)
+            case .success(let accepted):
+                mark.progressValue = accepted
+                mark.progressUnit = book.progressUnit
+            }
+        }
+        context.insert(mark)
+        mark.reading = reading
+        try save()
+        return mark
+    }
+
+    /// Sets a series entry's issue from what I typed ("#15", "Annual 1").
+    public func setIssue(_ label: String, on entry: Entry) throws {
+        let (book, reading) = try issueTarget(entry)
+        let typed = Self.cleanIssue(label)
+        guard !typed.isEmpty else { throw LibraryError.blankIssue }
+        apply(issue: typed, metronID: nil, to: entry, book: book, reading: reading)
+        try save()
+    }
+
+    /// Sets a series entry's issue when the Metron ID is already known.
+    public func setIssue(metronID: Int, label: String, on entry: Entry) throws {
+        let (book, reading) = try issueTarget(entry)
+        let typed = Self.cleanIssue(label)
+        guard !typed.isEmpty else { throw LibraryError.blankIssue }
+        apply(issue: typed, metronID: metronID, to: entry, book: book, reading: reading)
+        try save()
+    }
+
+    /// Saves a fresh issue list. Entries keep what they stored; positions
+    /// are worked out from the list when they're needed.
+    public func replaceIssueList(_ list: IssueList, on book: Book) throws {
+        book.issueList = list.encoded()
+        book.issueListFetchedAt = .now
+        try save()
+    }
+
+    private func issueTarget(_ entry: Entry) throws -> (Book, Reading) {
+        guard entry.kindValue != .review else { throw LibraryError.progressOnReview }
+        guard !entry.isMark else { throw LibraryError.progressOnMark }
+        guard let reading = entry.reading, let book = reading.book else { throw LibraryError.noOpenReading }
+        guard book.isSeries else { throw LibraryError.notASeries }
+        return (book, reading)
+    }
+
+    /// Matches the issue against the saved list, by ID first, then label.
+    /// With no match it keeps the label and a placeholder position.
+    private func apply(issue label: String, metronID: Int?, to entry: Entry, book: Book, reading: Reading) {
+        let list = book.issues
+        let matched: IssueList.Item? = {
+            guard let list else { return nil }
+            if let metronID, let position = list.position(ofMetronID: metronID) {
+                return list.items[position - 1]
+            }
+            return list.position(ofLabel: label).map { list.items[$0 - 1] }
+        }()
+
+        entry.progressUnit = ProgressUnit.issue.rawString
+        if let matched, let position = list?.position(ofMetronID: matched.metronID) {
+            entry.progressLabel = matched.label
+            entry.progressSourceID = String(matched.metronID)
+            entry.progressValue = position
+        } else {
+            let others = (reading.entries ?? []).filter { $0.id != entry.id }
+            let highest = others.compactMap { other -> Int? in
+                guard other.unitValue == .issue else { return nil }
+                return list?.position(for: other) ?? other.progressValue
+            }.max()
+            entry.progressLabel = label
+            entry.progressSourceID = metronID.map(String.init)
+            entry.progressValue = IssueList.placeholderPosition(label: label, highest: highest)
+        }
+    }
+
+    /// Trims and drops a leading "#".
+    static func cleanIssue(_ label: String) -> String {
+        var text = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("#") { text.removeFirst() }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public func delete(_ entry: Entry) throws {
@@ -155,9 +320,18 @@ public final class Library {
     }
 
     public func undoFinish(_ book: Book) throws {
-        guard let reading = book.latestReading, reading.endedAt != nil else {
-            throw LibraryError.nothingToUndo
-        }
+        try reopenLatest(book, otherwise: .nothingToUndo)
+    }
+
+    /// Picks a stopped or finished series back up, in the same reading.
+    public func resume(_ book: Book) throws {
+        try reopenLatest(book, otherwise: .notStopped)
+    }
+
+    /// Reopens the newest reading if it has ended, keeping its entries and
+    /// any review.
+    private func reopenLatest(_ book: Book, otherwise error: LibraryError) throws {
+        guard let reading = book.latestReading, reading.endedAt != nil else { throw error }
         reading.endedAt = nil
         reading.endedReason = nil
         try save()
@@ -192,6 +366,13 @@ public final class Library {
         book.pageCount = pageCount
         book.chapterCount = chapterCount
         book.progressUnit = unit.rawString
+        try save()
+    }
+
+    public func updateSeries(_ book: Book, title: String, publisher: String?) throws {
+        try checkTitle(title)
+        book.title = title
+        book.publisher = publisher
         try save()
     }
 

@@ -12,6 +12,12 @@ public enum LibraryError: Error, Equatable, LocalizedError, Sendable {
     case progressOnReview
     case progress(ProgressError)
     case saveFailed(String)
+    case progressOnMark
+    case useIssue
+    case notASeries
+    case blankIssue
+    case issueNeeded
+    case notStopped
 
     public var errorDescription: String? {
         switch self {
@@ -25,6 +31,12 @@ public enum LibraryError: Error, Equatable, LocalizedError, Sendable {
         case .progressOnReview: "Review entries don't have a stopping point."
         case .progress(let error): error.message
         case .saveFailed(let reason): "Couldn't save: \(reason)"
+        case .progressOnMark: "A mark can't change. Delete it and mark again."
+        case .useIssue: "Series use issues, not pages."
+        case .notASeries: "Only series have issues."
+        case .blankIssue: "Type an issue number."
+        case .issueNeeded: "Type the issue, like #15."
+        case .notStopped: "This series is still being read."
         }
     }
 }
