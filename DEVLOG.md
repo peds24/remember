@@ -399,3 +399,29 @@ RememberKit: + DisplayText, 277 tests
 Next: step 6 (command bar) and comics CD
 To check by hand: 3, 4, 5, 13, 14, 15 and comics M2-M7
 ```
+
+### 2026-12-07: Build step 6 (the command bar) with comics C26
+
+**What happened:**
+- Built the command bar: a floating panel that takes typing without pulling me out of the app I'm in, with the field and up to five rows. ⌃⌥R toggles it.
+- Opening Remember from Finder or the Dock shows the bar, a launch at login doesn't, and clicking the Dock icon with no window open shows the bar again.
+- All five verbs work. `mark` stays in the bar and says what it saved ("Marked #16 · #17 is out", "Marked page 142"), or hints when the page or issue is missing. If the open entry needs a stopping point first, the main window and its sheet come up instead.
+- The bar's rows, what Return does, and what each command does are in RememberKit with tests. 308 tests now.
+- The review found two real problems, both fixed: the main window could open behind the app I was in, and Esc and the arrow keys could get eaten by the text field.
+
+**Design Decisions:**
+
+*Why does the command logic live in RememberKit and not the app?*
+So it's tested. The app's panel just asks the kit which rows to show and hands the chosen one to `CommandRunner`.
+
+*Why is the Debug menu still there?*
+The plan removes it in this step, but I haven't run step 5's checks yet and they use it. It's debug builds only, so it comes out once those checks are done.
+
+**Architecture state after this session:**
+```
+Remember/CommandBar/  CommandPanel (NSPanel), CommandPanelController (+ CommandBarModel), CommandBarView
+Remember/App/         AppServices gains panelController and commandRunner; AppDelegate shows the bar at launch
+RememberKit/Commands: + CommandSuggestions, CommandRunner, 308 tests
+Next: step 7 (docs) with comics C27-C31
+To check by hand: 1, 2, 6-12, 17 and comics M8-M10, plus step 5's 3, 4, 5, 13-15 and M2-M7
+```
