@@ -1,0 +1,158 @@
+import Foundation
+
+/// What a lookup found: books (Open Library, Google Books), comic series and
+/// single issues (Metron), and what went wrong with Metron, if anything.
+public struct LookupResults: Equatable, Sendable {
+    public var books: [BookCandidate] = []
+    public var series: [SeriesCandidate] = []
+    public var issues: [IssueCandidate] = []
+    public var metronProblem: LookupError?
+
+    public init(books: [BookCandidate] = [], series: [SeriesCandidate] = [],
+                issues: [IssueCandidate] = [], metronProblem: LookupError? = nil) {
+        self.books = books
+        self.series = series
+        self.issues = issues
+        self.metronProblem = metronProblem
+    }
+
+    /// Nothing was found, whatever `metronProblem` says.
+    public var isEmpty: Bool { books.isEmpty && series.isEmpty && issues.isEmpty }
+}
+
+/// Routes a query to the right source, each under its own deadline. Never
+/// throws. A cancelled lookup returns empty, so callers check
+/// `Task.isCancelled` before showing the result.
+///
+/// *   An ISBN goes to Open Library, then Google Books.
+/// *   A UPC (12 or 17 digits, or the EAN forms with a leading 0) goes to
+///     Metron.
+/// *   Anything else is a title search: books and Metron series at once.
+public final class LookupService: Sendable {
+    private let openLibrary: OpenLibraryClient
+    private let googleBooks: GoogleBooksClient
+    private let metron: MetronClient
+    private let http: any HTTPClient
+    private let providerDeadline: Duration
+    private let coverDeadline: Duration
+    private let refreshDeadline: Duration
+
+    public init(openLibrary: OpenLibraryClient, googleBooks: GoogleBooksClient, metron: MetronClient,
+                http: any HTTPClient,
+                providerDeadline: Duration = .seconds(8),
+                coverDeadline: Duration = .seconds(5),
+                refreshDeadline: Duration = .seconds(30)) {
+        self.openLibrary = openLibrary
+        self.googleBooks = googleBooks
+        self.metron = metron
+        self.http = http
+        self.providerDeadline = providerDeadline
+        self.coverDeadline = coverDeadline
+        self.refreshDeadline = refreshDeadline
+    }
+
+    public convenience init(http: any HTTPClient = URLSessionHTTPClient(), credentials: any CredentialStore) {
+        self.init(openLibrary: OpenLibraryClient(http: http),
+                  googleBooks: GoogleBooksClient(http: http, credentials: credentials),
+                  metron: MetronClient(http: http, credentials: credentials),
+                  http: http)
+    }
+
+    public func lookup(_ query: String) async -> LookupResults {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return LookupResults() }
+
+        if let isbn = ISBN.normalize(query) {
+            return LookupResults(books: await books(isbn: isbn, title: query))
+        }
+        if let upc = UPC.normalize(query) {
+            let metron = self.metron
+            switch await metronCall({ try await metron.issues(upc: upc) }) {
+            case .success(let issues): return LookupResults(issues: issues)
+            case .failure(let problem): return LookupResults(metronProblem: problem)
+            }
+        }
+
+        let metron = self.metron
+        async let series = metronCall { try await metron.series(name: query) }
+        let books = await books(isbn: nil, title: query)
+        switch await series {
+        case .success(let found): return LookupResults(books: books, series: found)
+        case .failure(let problem): return LookupResults(books: books, metronProblem: problem)
+        }
+    }
+
+    /// The series' current issue list, or nil on any failure. A `sourceID`
+    /// that isn't a number gives nil.
+    public func issueList(seriesID: String) async -> IssueList? {
+        guard let id = Int(seriesID) else { return nil }
+        let metron = self.metron
+        return try? await withDeadline(refreshDeadline) { try await metron.issueList(seriesID: id) }
+    }
+
+    public func seriesDetail(id: Int) async -> SeriesCandidate? {
+        let metron = self.metron
+        return try? await withDeadline(providerDeadline) { try await metron.seriesDetail(id: id) }
+    }
+
+    /// The cover's bytes, or nil if it fails or takes too long.
+    public func downloadCover(_ url: URL) async -> Data? {
+        let http = self.http
+        return try? await withDeadline(coverDeadline) { try await http.get(url) }
+    }
+
+    // MARK: Books
+
+    /// Open Library first, then Google Books if it errors, runs out of time,
+    /// or finds nothing. At most 10.
+    private func books(isbn: String?, title: String) async -> [BookCandidate] {
+        let openLibrary = self.openLibrary
+        let fromOpenLibrary = try? await withDeadline(providerDeadline) {
+            if let isbn { try await openLibrary.lookup(isbn13: isbn) }
+            else { try await openLibrary.search(title: title) }
+        }
+        if let books = fromOpenLibrary, !books.isEmpty { return Array(books.prefix(10)) }
+
+        // A cancelled lookup was replaced by a newer one. Don't spend a
+        // Google request on it.
+        if Task.isCancelled { return [] }
+        let googleBooks = self.googleBooks
+        let fromGoogle = try? await withDeadline(providerDeadline) {
+            if let isbn { try await googleBooks.lookup(isbn13: isbn) }
+            else { try await googleBooks.search(title: title) }
+        }
+        return Array((fromGoogle ?? []).prefix(10))
+    }
+
+    // MARK: Metron
+
+    /// Runs a Metron call under the provider deadline. A `LookupError` comes
+    /// back as it is, a timeout as `.timedOut`, anything else as `.network`.
+    private func metronCall<T: Sendable>(
+        _ work: @escaping @Sendable () async throws -> T
+    ) async -> Result<T, LookupError> {
+        do {
+            return .success(try await withDeadline(providerDeadline, work))
+        } catch let error as LookupError {
+            return .failure(error)
+        } catch {
+            return .failure(.network)
+        }
+    }
+}
+
+/// Runs `work`, and throws `.timedOut` if it isn't done by `deadline`.
+/// Whichever side loses is cancelled.
+func withDeadline<T: Sendable>(_ deadline: Duration,
+                               _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
+        group.addTask { try await work() }
+        group.addTask {
+            try await Task.sleep(for: deadline)
+            throw LookupError.timedOut
+        }
+        defer { group.cancelAll() }
+        guard let result = try await group.next() else { throw LookupError.timedOut }
+        return result
+    }
+}

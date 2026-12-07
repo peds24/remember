@@ -1,0 +1,24 @@
+{
+ "_note": "Hand-written in the shape of Metron's API v1 response. No Metron login was available on 2026-12-04, so this wasn't recorded; the IDs and the UPC are made up. Re-record with the curl command in comics.md entry C9.",
+ "count": 2,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 7700,
+   "series": "Absolute Batman (2024)",
+   "year_began": 2024,
+   "volume": 1,
+   "issue_count": 14,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 7701,
+   "series": "Absolute Batman Annual (2025)",
+   "year_began": 2025,
+   "volume": 1,
+   "issue_count": 1,
+   "modified": "2025-01-01T00:00:00-05:00"
+  }
+ ]
+}

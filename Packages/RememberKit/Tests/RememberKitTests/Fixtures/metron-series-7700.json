@@ -1,0 +1,27 @@
+{
+ "_note": "Hand-written in the shape of Metron's API v1 response. No Metron login was available on 2026-12-04, so this wasn't recorded; the IDs and the UPC are made up. Re-record with the curl command in comics.md entry C9.",
+ "id": 7700,
+ "name": "Absolute Batman",
+ "sort_name": "Absolute Batman",
+ "volume": 1,
+ "series_type": {
+  "id": 13,
+  "name": "Ongoing Series"
+ },
+ "status": "Ongoing",
+ "publisher": {
+  "id": 2,
+  "name": "DC Comics"
+ },
+ "imprint": null,
+ "year_began": 2024,
+ "year_end": null,
+ "desc": "",
+ "issue_count": 14,
+ "genres": [],
+ "associated": [],
+ "cv_id": null,
+ "gcd_id": null,
+ "resource_url": "https://metron.cloud/series/absolute-batman-2024/",
+ "modified": "2025-01-01T00:00:00-05:00"
+}

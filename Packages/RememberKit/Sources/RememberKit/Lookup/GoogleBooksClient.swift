@@ -1,12 +1,14 @@
 import Foundation
 
-/// Google Books, the fallback when Open Library has nothing. No API key, so
-/// it runs on Google's shared quota.
+/// Google Books, the fallback when Open Library has nothing. Sends my API
+/// key when one is saved, and otherwise runs on Google's shared quota.
 public struct GoogleBooksClient: Sendable {
     private let http: any HTTPClient
+    private let credentials: (any CredentialStore)?
 
-    public init(http: any HTTPClient) {
+    public init(http: any HTTPClient, credentials: (any CredentialStore)? = nil) {
         self.http = http
+        self.credentials = credentials
     }
 
     public func search(title: String) async throws -> [BookCandidate] {
@@ -18,10 +20,15 @@ public struct GoogleBooksClient: Sendable {
     }
 
     private func volumes(query: String) async throws -> [BookCandidate] {
-        let url = queryURL("https://www.googleapis.com/books/v1/volumes", [
+        var items = [
             URLQueryItem(name: "q", value: query),
             URLQueryItem(name: "maxResults", value: "10"),
-        ])
+        ]
+        if let key = credentials?.get(.googleBooksKey)?.trimmingCharacters(in: .whitespaces),
+           !key.isEmpty {
+            items.append(URLQueryItem(name: "key", value: key))
+        }
+        let url = queryURL("https://www.googleapis.com/books/v1/volumes", items)
         let response = try decode(Response.self, from: try await http.get(url))
         return (response.items ?? []).prefix(10).compactMap(Self.candidate)
     }

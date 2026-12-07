@@ -21,6 +21,14 @@ public enum RememberSchemaV1: VersionedSchema {
         public var source: String = "manual"
         public var sourceID: String?
         public var addedAt: Date = Date.now
+        /// "book", "collected" (a comic collected edition), or "series".
+        public var format: String = "book"
+        public var publisher: String?
+        public var startYear: Int?
+        /// A series' issue list from Metron, as `IssueList` JSON. A saved
+        /// copy, not the source of truth.
+        public var issueList: Data?
+        public var issueListFetchedAt: Date?
         @Relationship(deleteRule: .cascade, inverse: \Reading.book)
         public var readings: [Reading]? = []
 
@@ -56,6 +64,10 @@ public enum RememberSchemaV1: VersionedSchema {
         public var kind: String = "session"
         public var progressUnit: String?
         public var progressValue: Int?
+        /// The issue as printed ("14", "Annual 1"). Nil for pages and chapters.
+        public var progressLabel: String?
+        /// The Metron issue ID, when the issue was matched to the list.
+        public var progressSourceID: String?
 
         public init(kind: EntryKind = .session) {
             self.kind = kind.rawString

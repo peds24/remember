@@ -268,3 +268,36 @@ Snapshot.
 ```
 
 -->
+
+### 2026-12-04: Comics design, and build step CA (comics data and lookup)
+
+**What happened:**
+- Wrote the comics design (`docs/design/comics.md`) and ran it through two EGM reviews. Every call I made is in decisions.md.
+- Built step CA, the RememberKit side of comics: the new values (issue unit, mark entries, Metron source, book format), the series fields on `Book`, `IssueList`, UPC checking, the Keychain credential store, the Metron client, and `LookupService`, which replaces `BookLookupService`.
+- Tests went from 80 to 127, all passing.
+- The final review caught one real problem, which I fixed: the issue list followed Metron's "next page" links anywhere, sending my login along. Now it only follows them on metron.cloud over https, and stops if a page repeats.
+
+**Design Decisions:**
+
+*Why aren't the Metron test files real recordings?*
+Metron needs a login for every request, and mine wasn't set up here. So the Metron fixtures are written by hand in the shape Metron's API uses, with made-up IDs and a made-up barcode, and each one says so in a `_note` field. Same as the Google ones. They should get re-recorded with my login, and a new test makes sure no fixture ever has my login or key in it.
+
+*Why work out an issue's place in the series instead of saving it?*
+Metron's issue list can change. If entries saved their position, every refresh would have to rewrite my old notes. Saving the issue's label and Metron ID, and looking up its place when it's needed, means a refresh never touches them.
+
+*Why keep dates as plain "2026-12-10" strings?*
+So a time zone can't make an issue look like it came out a day early. Today's date is turned into the same kind of string in my time zone, and they're compared as text.
+
+**Architecture state after this session:**
+```
+Packages/RememberKit
+  Models/      RememberSchemaV1 (Book with format/series fields, Reading, Entry with issue label/ID), helpers (currentStop, navigableEntries), stored enums (+ BookFormat)
+  Persistence/ ModelContainerFactory
+  Lookup/      ISBN, BookCandidate, HTTPClient (headers), OpenLibraryClient, GoogleBooksClient (key), MetronClient, ComicCandidates, LookupService
+  Comics/      IssueList, UPC
+  Credentials/ CredentialStore (Keychain + in-memory)
+  Entries/     ProgressValidator
+  Library/     Library, LibraryError, LibraryOrdering
+Tests: 127
+Next: step CB with v1-core step 3 (Library series/marks, NextIssueCheck, IssueListRefresher, stats, navigation, commands, add flow)
+```

@@ -32,8 +32,8 @@ I'm not running a timer. The reading time is an estimate and should say so.
 ### Book info from Open Library, Google Books as backup
 Both are free and don't need a key. `add` searches by title or ISBN.
 
-### Comics wait
-Comics need their own logic. Single issues move forward differently than pages, and collected editions bundle a bunch of issues together. v1 is books only, but I don't want the data setup to box me out of adding comics later.
+### ~~Comics wait~~
+~~Comics need their own logic. Single issues move forward differently than pages, and collected editions bundle a bunch of issues together. v1 is books only, but I don't want the data setup to box me out of adding comics later.~~ Changed 2026-12-04: comics go in v1 (see "Comics are in v1").
 
 ### Command bar first
 The app opens to a small Spotlight/Raycast-style bar. Commands:
@@ -69,7 +69,7 @@ The first design doc covers the core: data, the command bar, book lookup, naviga
 I want it to actually feel like Spotlight or Raycast. A hotkey pops the bar up over whatever app I'm in, so I can jot something down right after reading without switching to Remember first. That means the app keeps running in the background, and none of the panel code carries over to iOS. I'm fine with both.
 
 ### Where I stopped is two plain fields
-Each entry stores a unit (page, chapter, and later issue) and a number. It's the simplest thing for iCloud to sync, and an older version of the app can just skip a unit it doesn't know. When comics come, collected editions will need one more optional field for the volume. That's fine.
+Each entry stores a unit (page, chapter, and later issue) and a number. It's the simplest thing for iCloud to sync, and an older version of the app can just skip a unit it doesn't know. ~~When comics come, collected editions will need one more optional field for the volume. That's fine.~~ Changed 2026-12-04: collected editions are read by pages like a book, so no volume field (see "A collected edition is its own tab").
 
 ### Pages or chapters is set per book
 ~~Each entry could be a page or a chapter.~~ When I add a book I pick if I'm tracking it by pages (the default) or chapters, and every entry for that book uses that. If I mixed them, the stats would break: you can't get % done from a chapter without a chapter count, and the reading time estimate only works with pages. Chapter books just don't get a reading time estimate.
@@ -182,6 +182,84 @@ The Mac's Writing Tools (proofread, rewrite) still work in the editor. They only
 
 ### Entries open at the end
 When I open an entry it scrolls to the end, with the cursor there, ready to add to it.
+
+## 2026-12-04
+
+### Comics build on Longbox
+I've tracked comics a bunch of different ways, and [Longbox](https://github.com/peds24/longbox) is the one that's worked best. Comics in Remember should start from how Longbox finds them.
+
+### I read single issues and collected editions
+Both need to work. A single issue gets found by its barcode (the UPC plus the small add-on code), since that's the fastest way to get the exact issue back. A collected edition is a book with an ISBN, so it goes through Google Books and Open Library like any other book.
+
+### I have a Google Books API key
+Use it, so lookups aren't stuck on Google's shared quota. That shared quota was already used up the day we built lookup, so this matters.
+
+### Comics are in v1
+Nothing's shipped yet, so there's no reason to wait for a V2. Comics get folded into v1 before the first release.
+
+### A comic tab is the series
+The series is the thing I'm reading, like a book is. Each issue I write about gets its own entry. If I read an issue and don't feel like writing anything, I still move my spot forward to the newest issue I've read, without an entry.
+
+### Moving forward without writing is a "mark"
+A mark is an entry with no text that only saves where I stopped, like "Read #14". It doesn't get cleaned up for being blank, and the tab shows it as a thin line instead of a full entry. ~~Where I am is still the newest stopping point across all entries, so deleting a mark moves me back.~~ Changed 2026-12-04: for a series, where I am is the furthest issue I've logged (see "A series goes by the furthest issue"). Books still use the newest stopping point.
+
+### ~~Issue numbers are a label plus a spot in the list~~
+~~An issue's number is saved as text, like "14" or "Annual 1", so it shows the way the series prints it. Next to it goes the issue's position in the series' list of issues from the lookup, and that's what decides which issue is newest and how many are left. If I add an issue by hand there's no list, so the position is a best guess.~~ Changed 2026-12-04 after the review: see "Issue numbers are a label plus the Metron ID".
+
+### Metron finds single issues
+Same as Longbox. The UPC and add-on find the issue, and Metron's series issue list gives the order. It needs my free Metron login. If Metron's down or doesn't have the issue, I add it by hand.
+
+### Keys and logins go in Settings and the Keychain
+My Google key and Metron username and password get typed into a Settings tab and saved in the macOS Keychain, so nothing secret is in the repo or the app. Since the app is ad-hoc signed, macOS will probably ask to allow keychain access again after updates, until there's a paid account.
+
+### A collected edition is its own tab
+A trade or hardcover gets added by ISBN like a book and read by pages, so percent and pages left work. It's marked as a comic. It doesn't move the series tab forward. If I switch from trades to single issues mid-run, I add a mark on the series myself.
+
+### Next issue: ask only if it's out
+When I log an issue, if the next one is already out, ask me if I want to start it. If it comes out later, don't ask. Just tell me the date it's out and leave the entry open so I can keep writing.
+
+### Comics design calls I signed off on
+From the comics draft's technical plan:
+- Books get marks too. `mark dune 142` saves "read to page 142" with nothing written.
+- The command is `mark`, not `read`, so `r` still means `remember`.
+- The model stays called `Book`, even for a series. Renaming it is churn for nothing.
+- If the next issue has no date yet, I just get a note, not a prompt.
+- The next-issue prompt is a banner at the top of the entry, not a pop-up.
+- ~~The next issue is only suggested in a new entry. It counts once I accept it or write something, so opening an entry never counts as reading an issue.~~ Changed 2026-12-04: writing doesn't count as accepting it (see "If I didn't confirm the issue, ask").
+- The comic icon is a built-in Mac symbol for now.
+- A series tab matches on its Metron series ID, so scanning any issue of a series I'm reading finds that tab. Each issue's Metron ID goes on the entry or mark for it.
+
+### Comics review calls
+From the review of the comics design, 2026-12-04.
+
+### Issue numbers are a label plus the Metron ID
+An entry saves the issue the way it's printed ("14", "Annual 1") and its Metron ID. Where that issue sits in the series gets worked out from the saved issue list whenever it's needed, so refreshing the list never rewrites my entries. An issue I typed that isn't in the list yet lines up once it is.
+
+### Check the next issue right away
+When I log an issue, the next-issue check uses the saved issue list right away, with no waiting on Metron. The list refreshes when I open the series and it's more than a day old, when I hit "Refresh issues", and when I add a series. If an issue came out since the last refresh, I'll see it next time I open the series.
+
+### If I didn't confirm the issue, ask
+If I write about the suggested issue but never confirm it in the issue field, leaving asks "Which issue?" with it filled in. Enter saves it. A wrong issue never gets saved without me seeing it.
+
+### Resume a stopped series
+If I stopped a series and come back to it, adding or scanning it offers "Resume". That reopens my last reading right where I was, with my entries and spot. The day count keeps going from when I started.
+
+### A series goes by the furthest issue
+For a series, where I am is the furthest issue I've logged, not the newest entry. So a catch-up note about an older issue doesn't move me back. To go back, I delete the later marks. Books still use the newest stopping point.
+
+### The command bar stays a text box
+`mark` doesn't ask follow-up questions in the bar. `mark dune` without a page does nothing and shows a hint. A series mark saves and shows one line, like "Marked #15 · #16 is out". To start the next issue I use `write` or the banner in the main window.
+
+### Finish and Stop reading both work on a series
+Finish is for a run that ended, like a cancelled or limited series, and asks for a review and rating. Stop reading is for dropping it, and I can Resume later.
+
+### No banner after the "Which issue?" sheet
+That sheet only shows up when I'm leaving an entry, so there's nowhere to put a banner. The next issue still shows on the series overview's "Next" line.
+
+### Small calls from the comics draft
+- The saved issue list is sorted by release date, then issue number.
+- The issue list is saved as one field on the series, not a record per issue.
+- Comics get built in four steps (CA-CD) next to v1's build steps, starting with the kit before v1's step 3.
 
 ---
 

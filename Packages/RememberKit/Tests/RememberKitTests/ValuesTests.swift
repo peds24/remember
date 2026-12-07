@@ -10,9 +10,9 @@ import Testing
     }
 
     @Test func unknownUnitIsKeptAsIs() {
-        let unit = ProgressUnit(rawString: "issue")
-        #expect(unit == .unknown("issue"))
-        #expect(unit.rawString == "issue")
+        let unit = ProgressUnit(rawString: "volume")
+        #expect(unit == .unknown("volume"))
+        #expect(unit.rawString == "volume")
     }
 
     @Test func entryKindRoundTrips() {
@@ -39,5 +39,25 @@ import Testing
         #expect(EndedReason.finished.rawString == "finished")
         #expect(EndedReason.stopped.rawString == "stopped")
         #expect(EndedReason(rawString: "x") == .unknown("x"))
+    }
+
+    @Test func comicCasesRoundTrip() {
+        #expect(ProgressUnit(rawString: "issue") == .issue)
+        #expect(ProgressUnit.issue.rawString == "issue")
+        #expect(EntryKind(rawString: "mark") == .mark)
+        #expect(EntryKind.mark.rawString == "mark")
+        #expect(BookSource(rawString: "metron") == .metron)
+        #expect(BookSource.metron.rawString == "metron")
+    }
+
+    @Test func bookFormatRoundTrips() {
+        #expect(BookFormat(rawString: "book") == .book)
+        #expect(BookFormat(rawString: "collected") == .collected)
+        #expect(BookFormat(rawString: "series") == .series)
+        #expect(BookFormat.book.rawString == "book")
+        #expect(BookFormat.collected.rawString == "collected")
+        #expect(BookFormat.series.rawString == "series")
+        #expect(BookFormat(rawString: "comic") == .unknown("comic"))
+        #expect(BookFormat(rawString: "comic").rawString == "comic")
     }
 }
