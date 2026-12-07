@@ -42,3 +42,22 @@ import Testing
         #expect(parsed.query == "absolute batman #annual 1")
     }
 }
+
+/// Which characters the bar colors as the command.
+@Suite struct CommandWordRangeTests {
+    private func word(_ text: String) -> String? {
+        CommandParser.verbRange(in: text).map { String(text[$0]) }
+    }
+
+    @Test func aRecognizedVerbIsColored() {
+        #expect(word("add project hail mary") == "add")
+        #expect(word("  Write dune") == "Write")
+        #expect(word("w") == "w")
+    }
+
+    @Test func anAmbiguousOrUnknownWordIsNot() {
+        #expect(word("") == nil)
+        #expect(word("xyz dune") == nil)
+        #expect(word("project hail mary") == nil)
+    }
+}
