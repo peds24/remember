@@ -425,3 +425,18 @@ RememberKit/Commands: + CommandSuggestions, CommandRunner, 308 tests
 Next: step 7 (docs) with comics C27-C31
 To check by hand: 1, 2, 6-12, 17 and comics M8-M10, plus step 5's 3, 4, 5, 13-15 and M2-M7
 ```
+
+### 2026-12-07: Build step 7 (docs) with comics C27-C30
+
+**What happened:**
+- README: how to build from source (xcodegen, then Xcode or xcodebuild), the "Open Anyway" step, the hotkey, where my data lives, the `mark` command, and a Comics section with the Metron setup. The badge says "in development" now.
+- CONTRIBUTING: the three commands to run before a PR, that `project.yml` is the file to edit, the `Library` and CloudKit rules, and how to record Metron fixtures without my login landing in shell history or a fixture.
+- v1-core: the comics changes C29 asked for. Comics struck from Non-Goals and Future Improvements, the build order shows CA to CD, the privacy and risk sections cover Metron, the lookup names match the code, and entries 19, 37, and 45 point to the C entries that replace parts of them.
+- decisions.md "Still open" gets two calls from the build: the "Next" line on a stopped series, and what a Dock click does with the window minimized.
+- Cloned the repo fresh and ran the README steps. It builds.
+
+**Architecture state after this session:**
+```
+No code changes. All seven v1-core steps and comics CA-CD are built.
+Left: the manual checks (v1-core 1-18, comics M1-M10), then the editor design and the cask.
+```
