@@ -11,6 +11,8 @@ struct DebugCommands: Commands {
         CommandMenu("Debug") {
             if let services {
                 let navigator = services.navigator
+                Button("Show Command Bar") { services.panelController.show() }
+                Button("Open Main Window") { services.showMainWindow() }
                 Button("Add Book…") { navigator.navigate(to: .add(query: "project hail mary")) }
                 Button("Add by code…") { openWindow(id: "debug-add-code") }
                 Button("Add Sample Book") {

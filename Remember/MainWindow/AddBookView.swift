@@ -227,12 +227,12 @@ private struct ManualForm: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            TextField(isSeries ? "Series name" : "Title", text: $title)
+            TextField(isSeries ? "Series name" : "Title", text: $title).accessibilityIdentifier("titleField")
             if isSeries {
                 TextField("Publisher", text: $publisher)
             } else {
                 TextField("Author", text: $author)
-                TextField("Pages", text: $pages)
+                TextField("Pages", text: $pages).accessibilityIdentifier("pagesField")
             }
             HStack {
                 Button("Back") { flow.back() }

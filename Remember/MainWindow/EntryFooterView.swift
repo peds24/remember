@@ -79,6 +79,7 @@ private struct StoppedAtField: View {
             TextField("", text: $text)
                 .frame(width: 60)
                 .textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("stoppedAtField")
                 .overlay {
                     if entry.kindValue == .session, entry.progressValue == nil {
                         RoundedRectangle(cornerRadius: 5).stroke(Color.accentColor, lineWidth: 2)

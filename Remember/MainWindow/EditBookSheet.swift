@@ -17,12 +17,12 @@ struct EditBookSheet: View {
 
     var body: some View {
         Form {
-            TextField("Title", text: $title)
+            TextField("Title", text: $title).accessibilityIdentifier("titleField")
             if book.isSeries {
                 TextField("Publisher", text: $publisher)
             } else {
                 TextField("Author", text: $author)
-                TextField("Pages", text: $pages)
+                TextField("Pages", text: $pages).accessibilityIdentifier("pagesField")
                 TextField("Chapters", text: $chapters)
                 Picker("Track by", selection: $unit) {
                     Text("Pages").tag(ProgressUnit.page)
