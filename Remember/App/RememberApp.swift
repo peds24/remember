@@ -15,6 +15,17 @@ struct RememberApp: App {
             }
         }
         .defaultLaunchBehavior(.suppressed)
+        #if DEBUG
+        .commands { DebugCommands(services: appDelegate.services) }
+        #endif
+
+        #if DEBUG
+        Window("Add by Code", id: "debug-add-code") {
+            DebugAddByCodeView(services: appDelegate.services)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        #endif
 
         Settings {
             if let services = appDelegate.services {
