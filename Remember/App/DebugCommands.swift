@@ -24,8 +24,11 @@ struct DebugCommands: Commands {
                     if let book = navigator.selectedBook { navigator.newEntry(in: book) }
                 }
                 Divider()
+                let noSeries = navigator.selectedBook?.isSeries != true
                 Button("Load stub issue list (next out)") { loadStub(services, nextInDays: -1) }
+                    .disabled(noSeries)
                 Button("Load stub issue list (next later)") { loadStub(services, nextInDays: 30) }
+                    .disabled(noSeries)
             }
         }
     }

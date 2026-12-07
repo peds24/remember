@@ -7,13 +7,14 @@ struct AddBookView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(\.services) private var services
     @State private var flow: AddBookFlow?
+    @State private var leaving = false
 
     var body: some View {
         Group {
             if let flow {
                 AddFlowContent(flow: flow)
                     .onChange(of: flow.state.destination) { _, destination in
-                        if let destination { finish(destination) }
+                        if let destination, !leaving { finish(destination, wroteIssue: flow.wroteIssue) }
                     }
             }
         }
@@ -28,15 +29,20 @@ struct AddBookView: View {
             await flow.start()
         }
         .onExitCommand { flow?.cancel() }
+        // Clicking a tab or the sidebar mid-save leaves this screen. Cancel
+        // the flow so nothing gets saved behind my back.
+        .onDisappear {
+            leaving = true
+            flow?.cancel()
+        }
     }
 
     /// Selects where the flow ended. After "Write" on an issue, the entry is
     /// selected first and then the next-issue check runs.
-    private func finish(_ destination: Destination) {
+    private func finish(_ destination: Destination, wroteIssue: Bool) {
         navigator.select(destination)
-        if case .entry(let id) = destination,
-           let entry = try? navigator.library.entry(id: id),
-           let book = entry.book, book.isSeries, entry.progressValue != nil {
+        if wroteIssue, case .entry(let id) = destination,
+           let book = (try? navigator.library.entry(id: id))?.book {
             navigator.didSaveIssue(on: book)
         }
     }
@@ -49,7 +55,13 @@ private struct AddFlowContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Add “\(flow.query)”").font(.literata(size: 22))
+                HStack {
+                    Text("Add “\(flow.query)”").font(.literata(size: 22))
+                    Spacer()
+                    // Esc may have nothing focused to reach, so every step
+                    // has a way back.
+                    Button("Cancel") { flow.cancel() }
+                }
                 content
                 if let error = flow.error {
                     Text(error).foregroundStyle(Color.rememberSecondaryText)
@@ -67,8 +79,6 @@ private struct AddFlowContent: View {
             HStack {
                 ProgressView().controlSize(.small)
                 Text("Looking it up…")
-                Spacer()
-                Button("Cancel") { flow.cancel() }
             }
         case .results:
             ResultsList(flow: flow)

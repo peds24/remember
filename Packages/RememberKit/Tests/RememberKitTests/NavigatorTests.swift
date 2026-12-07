@@ -64,6 +64,13 @@ final class FakeHost: NavigatorHost {
         #expect(navigator.selection == .none)
     }
 
+    @Test func anotherAddKeepsTheFirstPreviousSelection() {
+        navigator.navigate(to: .book(book.id))
+        navigator.navigate(to: .add(query: "a"))
+        navigator.navigate(to: .add(query: "b"))
+        #expect(navigator.previousSelection == .book(book.id))
+    }
+
     @Test func navigatingToTheCurrentDestinationDoesNothing() throws {
         let entry = try openEntry("Text with no progress.")
         navigator.navigate(to: .entry(entry.id))

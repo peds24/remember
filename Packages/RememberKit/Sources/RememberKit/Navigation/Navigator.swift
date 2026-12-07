@@ -64,7 +64,11 @@ public final class Navigator {
             guard selection != oldValue else { return }
             lastError = nil
             notice = nil
-            if case .add = selection { previousSelection = oldValue }
+            // Going from one add screen to another keeps the first place I
+            // came from, so Esc always gets back there.
+            if case .add = selection {
+                if case .add = oldValue {} else { previousSelection = oldValue }
+            }
         }
     }
 

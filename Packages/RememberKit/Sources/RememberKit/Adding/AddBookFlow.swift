@@ -58,6 +58,9 @@ public final class AddBookFlow {
     public var error: String?
     /// The note above title-search books when Metron had a problem.
     public private(set) var metronNote: String?
+    /// True once "Write" made an entry for an issue, so the host runs the
+    /// next-issue check after selecting it. A cancel never sets it.
+    public private(set) var wroteIssue = false
     /// The issue-list refresh started after saving a series.
     public private(set) var refreshTask: Task<Void, Never>?
 
@@ -243,6 +246,7 @@ public final class AddBookFlow {
             case .write:
                 let entry = try library.startEntry(for: book)
                 try library.setIssue(metronID: issue.metronID, label: issue.label, on: entry)
+                wroteIssue = true
                 state = .done(.entry(entry.id))
             case .markRead:
                 try library.addMark(on: book, value: nil, label: issue.label)
@@ -266,7 +270,9 @@ public final class AddBookFlow {
         }
     }
 
+    /// Goes back to where I was. Once the flow is done, it stays done.
     public func cancel() {
+        if case .done = state { return }
         state = .done(previous)
     }
 
