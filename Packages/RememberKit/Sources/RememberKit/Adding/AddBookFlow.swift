@@ -1,0 +1,354 @@
+import Foundation
+import Observation
+
+/// The add screen's steps, from the lookup to "Write an entry now?". It
+/// covers books, collected editions, comic series, and single issues.
+@MainActor
+@Observable
+public final class AddBookFlow {
+    public enum Origin: Sendable {
+        case results
+        case manual
+    }
+
+    /// What I picked, kept while a duplicate is shown.
+    public enum Pick {
+        case book(BookCandidate)
+        case series(SeriesCandidate)
+        case issue(IssueCandidate)
+        case manualSeries(name: String, publisher: String?)
+    }
+
+    public enum State {
+        case searching
+        case results
+        case manualForm
+        case duplicate(DuplicateMatch, Pick)
+        case chooseUnit(BookCandidate)
+        case saving
+        case askWrite(Book)
+        /// "Write about #N now?"
+        case askIssue(bookID: UUID, IssueCandidate)
+        case needsMetronLogin
+        case done(Destination)
+
+        /// Where to go once the flow is done, else nil.
+        public var destination: Destination? {
+            if case .done(let destination) = self { destination } else { nil }
+        }
+    }
+
+    public enum IssueAnswer: Sendable {
+        case write
+        case markRead
+        case notNow
+    }
+
+    public let query: String
+    public let previous: Destination
+    private let lookup: LookupService
+    private let library: Library
+    private let refresher: IssueListRefresher
+
+    public private(set) var state: State = .results
+    public private(set) var results = LookupResults()
+    public var manualDraft: (title: String, author: String, pageCount: Int?) = ("", "", nil)
+    public private(set) var origin: Origin = .results
+    /// The message shown on the current step, if something went wrong.
+    public var error: String?
+    /// The note above title-search books when Metron had a problem.
+    public private(set) var metronNote: String?
+    /// The issue-list refresh started after saving a series.
+    public private(set) var refreshTask: Task<Void, Never>?
+
+    public init(query: String, previous: Destination, lookup: LookupService, library: Library,
+                refresher: IssueListRefresher) {
+        self.query = query
+        self.previous = previous
+        self.lookup = lookup
+        self.library = library
+        self.refresher = refresher
+    }
+
+    // MARK: Searching
+
+    /// Runs the lookup. A barcode with exactly one issue goes straight to
+    /// that issue.
+    public func start() async {
+        state = .searching
+        error = nil
+        metronNote = nil
+        results = await lookup.lookup(query)
+
+        let isUPC = ISBN.normalize(query) == nil && UPC.normalize(query) != nil
+        if isUPC {
+            if results.metronProblem == .missingLogin {
+                state = .needsMetronLogin
+                return
+            }
+            if let problem = results.metronProblem {
+                error = problem.userMessage(forUPC: true)
+            } else if results.issues.count == 1 {
+                await pick(issue: results.issues[0])
+                return
+            }
+        } else if let problem = results.metronProblem {
+            metronNote = problem.userMessage(forUPC: false)
+        }
+        state = .results
+    }
+
+    // MARK: Picking
+
+    public func pick(_ candidate: BookCandidate) {
+        origin = .results
+        checkBook(candidate)
+    }
+
+    public func pick(series: SeriesCandidate) async {
+        origin = .results
+        if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
+            state = .duplicate(match, .series(series))
+            return
+        }
+        await save(series: series)
+    }
+
+    public func pick(issue: IssueCandidate) async {
+        origin = .results
+        let series = issue.series
+        if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
+            state = .duplicate(match, .issue(issue))
+            return
+        }
+        await save(issue: issue)
+    }
+
+    public func openManualForm() {
+        error = nil
+        state = .manualForm
+    }
+
+    public func submitManual(title: String, author: String, pageCount: Int?) {
+        manualDraft = (title, author, pageCount)
+        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            error = LibraryError.blankTitle.errorDescription
+            return
+        }
+        error = nil
+        origin = .manual
+        checkBook(.manual(title: title, author: author, pageCount: pageCount))
+    }
+
+    public func submitManualSeries(name: String, publisher: String?) {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            error = LibraryError.blankTitle.errorDescription
+            state = .manualForm
+            return
+        }
+        error = nil
+        origin = .manual
+        if let match = check({ try library.duplicate(ofSeriesNamed: name, metronID: nil) }) {
+            state = .duplicate(match, .manualSeries(name: name, publisher: publisher))
+            return
+        }
+        saveManualSeries(name: name, publisher: publisher)
+    }
+
+    // MARK: Duplicates
+
+    public func addAnyway() async {
+        guard case .duplicate(_, let pick) = state else { return }
+        switch pick {
+        case .book(let candidate): state = .chooseUnit(candidate)
+        case .series(let series): await save(series: series)
+        case .issue(let issue): await save(issue: issue)
+        case .manualSeries(let name, let publisher): saveManualSeries(name: name, publisher: publisher)
+        }
+    }
+
+    public func openExisting() {
+        guard case .duplicate(let match, _) = state else { return }
+        state = .done(.book(match.book.id))
+    }
+
+    /// Starts a new reading of a finished book. Books only; series resume.
+    public func readAgain() {
+        guard case .duplicate(let match, .book) = state else { return }
+        attempt {
+            try library.readAgain(match.book)
+            state = .done(.entry(try library.startEntry(for: match.book).id))
+        }
+    }
+
+    /// Picks a stopped or finished series back up. From an issue, it then
+    /// asks about that issue.
+    public func resumeExisting() {
+        guard case .duplicate(let match, let pick) = state else { return }
+        let book = match.book
+        attempt {
+            if !book.isCurrent { try library.resume(book) }
+            if case .issue(let issue) = pick {
+                state = .askIssue(bookID: book.id, issue)
+            } else {
+                state = .done(.book(book.id))
+            }
+        }
+    }
+
+    /// The issue belongs to a series I'm reading: ask about it on that book.
+    public func logIssue() {
+        guard case .duplicate(let match, .issue(let issue)) = state else { return }
+        state = .askIssue(bookID: match.book.id, issue)
+    }
+
+    // MARK: Saving
+
+    public func chooseUnit(_ unit: ProgressUnit, chapterCount: Int?, isComic: Bool = false) async {
+        guard case .chooseUnit(let candidate) = state else { return }
+        state = .saving
+        var cover: Data?
+        if origin == .results, let url = candidate.coverURL {
+            cover = await lookup.downloadCover(url)
+        }
+        do {
+            let book = try library.addBook(candidate, unit: unit, chapterCount: chapterCount, cover: cover,
+                                           format: isComic ? .collected : .book)
+            state = .askWrite(book)
+        } catch {
+            self.error = Self.message(error)
+            state = .chooseUnit(candidate)
+        }
+    }
+
+    /// "Write an entry now?"
+    public func answerWrite(_ yes: Bool) {
+        guard case .askWrite(let book) = state else { return }
+        guard yes else {
+            state = .done(.book(book.id))
+            return
+        }
+        attempt { state = .done(.entry(try library.startEntry(for: book).id)) }
+    }
+
+    /// "Write about #N now?" If the issue list hasn't arrived yet, the issue
+    /// gets a placeholder position that corrects itself once it does.
+    public func answerIssue(_ answer: IssueAnswer) {
+        guard case .askIssue(let bookID, let issue) = state else { return }
+        attempt {
+            guard let book = try library.book(id: bookID) else { return }
+            switch answer {
+            case .write:
+                let entry = try library.startEntry(for: book)
+                try library.setIssue(metronID: issue.metronID, label: issue.label, on: entry)
+                state = .done(.entry(entry.id))
+            case .markRead:
+                try library.addMark(on: book, value: nil, label: issue.label)
+                state = .done(.book(book.id))
+            case .notNow:
+                state = .done(.book(book.id))
+            }
+        }
+    }
+
+    // MARK: Leaving
+
+    public func back() {
+        switch state {
+        case .duplicate, .chooseUnit:
+            state = origin == .manual ? .manualForm : .results
+        case .manualForm:
+            state = .results
+        default:
+            break
+        }
+    }
+
+    public func cancel() {
+        state = .done(previous)
+    }
+
+    // MARK: Helpers
+
+    private func checkBook(_ candidate: BookCandidate) {
+        if let match = check({ try library.duplicate(of: candidate) }) {
+            state = .duplicate(match, .book(candidate))
+        } else {
+            state = .chooseUnit(candidate)
+        }
+    }
+
+    /// A series from a search: the publisher comes from the detail request.
+    /// The cover and the issue list come later, from the refresher.
+    private func save(series: SeriesCandidate) async {
+        state = .saving
+        var merged = series
+        if let detail = await lookup.seriesDetail(id: series.metronID) {
+            merged.publisher = detail.publisher ?? series.publisher
+            merged.startYear = series.startYear ?? detail.startYear
+        }
+        attempt {
+            let book = try library.addSeries(merged, writers: "", issues: nil, cover: nil)
+            startRefresh(book)
+            state = .askWrite(book)
+        }
+    }
+
+    /// An issue from a barcode: its cover and the series detail are fetched
+    /// at the same time, and either can fail without stopping the save.
+    private func save(issue: IssueCandidate) async {
+        state = .saving
+        let lookup = self.lookup
+        let coverURL = issue.coverURL
+        async let cover: Data? = coverURL == nil ? nil : await lookup.downloadCover(coverURL!)
+        async let detail = lookup.seriesDetail(id: issue.series.metronID)
+        var series = issue.series
+        if let detail = await detail {
+            series.publisher = detail.publisher ?? series.publisher
+            series.startYear = series.startYear ?? detail.startYear
+        }
+        let coverData = await cover
+        attempt {
+            let book = try library.addSeries(series, writers: issue.writers, issues: nil, cover: coverData)
+            startRefresh(book)
+            state = .askIssue(bookID: book.id, issue)
+        }
+    }
+
+    private func saveManualSeries(name: String, publisher: String?) {
+        attempt { state = .askWrite(try library.addManualSeries(name: name, publisher: publisher)) }
+    }
+
+    private func startRefresh(_ book: Book) {
+        let refresher = self.refresher
+        refreshTask = Task { await refresher.refresh(book) }
+    }
+
+    /// Runs a duplicate check. A failed fetch counts as no duplicate.
+    private func check(_ run: () throws -> DuplicateMatch?) -> DuplicateMatch? {
+        (try? run()) ?? nil
+    }
+
+    /// Runs a library change and shows its error, if any, on this step.
+    private func attempt(_ run: () throws -> Void) {
+        do {
+            try run()
+        } catch {
+            self.error = Self.message(error)
+            if case .saving = state { state = origin == .manual ? .manualForm : .results }
+        }
+    }
+
+    private static func message(_ error: any Error) -> String {
+        (error as? LibraryError)?.errorDescription ?? error.localizedDescription
+    }
+}
+
+public extension DuplicateMatch {
+    /// The book already in the library.
+    var book: Book {
+        switch self {
+        case .current(let book), .finished(let book), .possible(let book): book
+        }
+    }
+}
