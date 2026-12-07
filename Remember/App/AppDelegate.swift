@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The store is never touched. Both buttons quit.
     @MainActor
     private func showBrokenStoreAlert(_ error: Error) {
-        let storeURL = ModelContainerFactory.storeURL
+        let storeURL = AppServices.storeURL
         let alert = NSAlert()
         alert.alertStyle = .critical
         alert.messageText = "Remember couldn't open your notes"

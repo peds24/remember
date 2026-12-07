@@ -21,7 +21,16 @@ final class AppServices: NavigatorHost, CommandRunnerHost {
     var openMainWindow: (() -> Void)?
 
     static func load() -> Result<AppServices, Error> {
-        Result { AppServices(container: try ModelContainerFactory.make()) }
+        Result { AppServices(container: try ModelContainerFactory.make(at: storeURL)) }
+    }
+
+    /// Debug builds keep their own store, so testing never touches my notes.
+    static var storeURL: URL {
+        #if DEBUG
+        ModelContainerFactory.storeURL(fileName: "Remember-Debug.store")
+        #else
+        ModelContainerFactory.storeURL
+        #endif
     }
 
     private init(container: ModelContainer) {

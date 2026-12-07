@@ -261,6 +261,11 @@ That sheet only shows up when I'm leaving an entry, so there's nowhere to put a 
 - The issue list is saved as one field on the series, not a record per issue.
 - Comics get built in four steps (CA-CD) next to v1's build steps, starting with the kit before v1's step 3.
 
+## 2026-12-07
+
+### Debug builds get their own store
+Debug builds save to `Remember-Debug.store`, next to the real `Remember.store`. That way running the manual checks, or anything else from Xcode, never touches my real notes. Release builds still use `Remember.store`.
+
 ---
 
 ## Still open
