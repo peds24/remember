@@ -392,4 +392,33 @@ import Testing
         await flow.start()
         guard case .needsMetronLogin = flow.state else { Issue.record("expected .needsMetronLogin"); return }
     }
+
+    // MARK: Step 5 review
+
+    @Test func writingAnIssueIsRecorded() async throws {
+        let (flow, _) = flow(Self.upc, upcRoutes)
+        await flow.start()
+        await flow.pick(issue: flow.results.issues[0])
+        #expect(!flow.wroteIssue)
+        flow.answerIssue(.write)
+        #expect(flow.wroteIssue)
+        await flow.refreshTask?.value
+    }
+
+    @Test func cancellingIsNotWritingAnIssue() {
+        let (flow, _) = flow(Self.phm, bookRoutes)
+        flow.cancel()
+        #expect(!flow.wroteIssue)
+    }
+
+    @Test func cancelAfterDoneKeepsWhereItEnded() async throws {
+        let (flow, _) = flow(Self.phm, bookRoutes)
+        await flow.start()
+        flow.pick(flow.results.books[0])
+        await flow.chooseUnit(.page, chapterCount: nil)
+        flow.answerWrite(false)
+        let ended = flow.state.destination
+        flow.cancel()
+        #expect(flow.state.destination == ended)
+    }
 }

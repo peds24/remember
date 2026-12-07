@@ -374,3 +374,28 @@ Packages/RememberKit: unchanged since step 3, 268 tests
 Next: step 5 (main window) with comics C20-C24
 To check by hand: 16 (no prompt after a rebuild), 18 (broken store alert), M1 (Metron login survives a relaunch)
 ```
+
+### 2026-12-07: Build step 5 (the main window) with comics C20-C24
+
+**What happened:**
+- Built the main window: sidebar (Reading, then a collapsed Finished), binder tabs, book overview, series overview, entry view with its footer and stats bar, the "Where did you stop?" / "Which issue?" sheet, the edit sheet, and the add screen for books, series, and single issues.
+- Debug builds get a Debug menu for the manual checks (add a sample book, write in the selected one, add by code, load a stub issue list).
+- Small display text (ordinals, "Read #15 · Dec 4", first lines, issue suggestions) went into RememberKit with tests. 277 tests now.
+- Builds with no warnings and passes the analyzer. The review found five real problems, all fixed: a false "next issue" banner after cancelling an add, leaving the add screen mid-save still saving, Esc bouncing between two add screens, Esc maybe not reaching the add screen, and the stub list items not disabling.
+
+**Design Decisions:**
+
+*Why does the placeholder editor use 15 pt instead of the plan's 17?*
+My editor decisions from the spike (tighter text, 15 pt Literata) came after the plan. Same with prompts: the editor gets the entry's kind and picks its own prompt.
+
+**Architecture state after this session:**
+```
+Remember/MainWindow/  MainView, SidebarView, BinderTabsView, BookOverviewView, SeriesOverviewView,
+                      EntryDetailView, EntryFooterView, StatsBarView, StoppedAtSheet, EditBookSheet,
+                      AddBookView, Shared (covers, stars, rating)
+Remember/Editor/      EntryEditor (plain text box for now)
+Remember/App/         + DebugCommands (debug builds only)
+RememberKit: + DisplayText, 277 tests
+Next: step 6 (command bar) and comics CD
+To check by hand: 3, 4, 5, 13, 14, 15 and comics M2-M7
+```
