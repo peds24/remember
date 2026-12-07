@@ -347,3 +347,30 @@ Tests: 268
 Next: v1-core step 4 (app shell) with comics step CC
 Open: where a typed issue that isn't in an old saved list goes (Pedro's call)
 ```
+
+### 2026-12-07: Build step 4 (the app shell) with comics C18-C19
+
+**What happened:**
+- Added `project.yml`. XcodeGen makes `Remember.xcodeproj` from it, and the project and the generated Info.plist are gitignored.
+- The app lives in the menu bar (book icon), opens an empty main window, and shows "Remember couldn't open your notes" if the store won't open, without touching the file.
+- Settings has General (the command bar shortcut, reading pace, open at login) and Accounts (my Google key and Metron login, saved in the Keychain, each with a Check button).
+- Literata 3.103 from googlefonts/literata, with its OFL.txt. KeyboardShortcuts 3.1.0. Color sets and a generated app icon (white book on blue).
+- Builds with no warnings and passes the analyzer. The review found one real problem: a key still in its field was lost if I quit or closed Settings. Now it saves then too.
+
+**Design Decisions:**
+
+*Why KeyboardShortcuts 3.1.0 and not 2.x like the plan says?*
+3.0 fixes a crash in release builds made with Swift 6.3 or newer, and this Mac has Swift 6.4. Going back is a one-line change if it ever matters.
+
+**Architecture state after this session:**
+```
+Remember/ (app, built from project.yml)
+  App/         RememberApp (main window, Settings, menu bar), AppDelegate, AppServices, Shortcuts
+  Settings/    SettingsView (General), AccountsSettingsView
+  MainWindow/  MainView (empty state for now)
+  Theme/       Font+Literata
+  Resources/   Assets (colors, icon), Literata fonts, OFL.txt
+Packages/RememberKit: unchanged since step 3, 268 tests
+Next: step 5 (main window) with comics C20-C24
+To check by hand: 16 (no prompt after a rebuild), 18 (broken store alert), M1 (Metron login survives a relaunch)
+```
