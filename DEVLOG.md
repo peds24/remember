@@ -440,3 +440,23 @@ To check by hand: 1, 2, 6-12, 17 and comics M8-M10, plus step 5's 3, 4, 5, 13-15
 No code changes. All seven v1-core steps and comics CA-CD are built.
 Left: the manual checks (v1-core 1-18, comics M1-M10), then the editor design and the cask.
 ```
+
+### 2026-12-07: Manual checks, mostly as UI tests
+
+**What happened:**
+- Debug builds now use their own `Remember-Debug.store`, so testing never touches my real notes.
+- Round 1 by hand: launching from Finder, `add project hail mary`, the ISBN add, closing and reopening the window, and the bar's arrows and Esc all pass. That round found a real bug: the add screen stayed blank because its body was a `Group` with nothing in it until the search started, so the search never started. It's a `ZStack` now.
+- The command word in the bar is now colored, so `add` reads apart from the title.
+- Then Claude turned the rest of the checks into XCUITests (`RememberUITests`). They run the debug app with an empty in-memory library and in-memory logins, and only screenshot the Remember window. Automatic screen recordings are off.
+- Passing as UI tests: v1-core 3, 4, 5, 6, 7, 8, 9, 13 (light and dark colors match entry 29), 14, 15, 18, and comics M3, M4, M5, M6, M7 (series added by hand), M8, M10.
+- Second real bug: the Debug "next out" stub list dated the wrong issue, so M3's banner said "comes out" instead of "is out". Fixed.
+- A keychain password prompt from the debug build sat over the window during one run and made tabs look broken. Denied it; UI tests don't read the keychain anymore.
+
+**Design Decisions:**
+
+*Why UI tests instead of clicking through by hand?*
+They can be run again after any change. The cost is that they take over the mouse while they run.
+
+**Still to check by hand:**
+- M1, M2, M9, and the Metron version of M7: these need my Metron login.
+- 12 (change the hotkey and relaunch), 16 (no "access data" prompt after a rebuild), 17 (open at login).

@@ -24,6 +24,13 @@ final class AppServices: NavigatorHost, CommandRunnerHost {
         Result {
             #if DEBUG
             // UI tests start from an empty library every launch.
+            if let index = CommandLine.arguments.firstIndex(of: "-uiStorePath"),
+               CommandLine.arguments.indices.contains(index + 1) {
+                // UI tests that need a store on disk: relaunching (check 9)
+                // and a broken store (check 18).
+                let url = URL(fileURLWithPath: CommandLine.arguments[index + 1])
+                return AppServices(container: try ModelContainerFactory.make(at: url))
+            }
             if CommandLine.arguments.contains("-uiTesting") {
                 return AppServices(container: try ModelContainerFactory.make(inMemory: true))
             }
@@ -35,9 +42,13 @@ final class AppServices: NavigatorHost, CommandRunnerHost {
     /// Debug builds keep their own store, so testing never touches my notes.
     static var storeURL: URL {
         #if DEBUG
-        ModelContainerFactory.storeURL(fileName: "Remember-Debug.store")
+        if let index = CommandLine.arguments.firstIndex(of: "-uiStorePath"),
+           CommandLine.arguments.indices.contains(index + 1) {
+            return URL(fileURLWithPath: CommandLine.arguments[index + 1])
+        }
+        return ModelContainerFactory.storeURL(fileName: "Remember-Debug.store")
         #else
-        ModelContainerFactory.storeURL
+        return ModelContainerFactory.storeURL
         #endif
     }
 

@@ -20,6 +20,7 @@ Use the bug report template. Include your macOS version, what you did, what you 
    - `xcodegen generate` (edit `project.yml`, not the Xcode project, which is generated and not checked in)
    - `swift test --package-path Packages/RememberKit`
    - `xcodebuild -project Remember.xcodeproj -scheme Remember build`, with no new warnings
+   - If you touched the main window, the command bar, or comics: `xcodebuild -project Remember.xcodeproj -scheme Remember -destination 'platform=macOS' test`. These are UI tests. They move the mouse and type for several minutes, so leave the Mac alone while they run. They use an empty in-memory library, so your own notes are never touched.
 4. Fill out the PR template, and link the issue it closes.
 
 ## Code style

@@ -181,3 +181,31 @@ final class ComicsChecks: RememberUITestCase {
         shot("M10: marked after the sheet")
     }
 }
+
+/// M6: a collected edition by ISBN, through Open Library (no login).
+final class CollectedEditionCheck: RememberUITestCase {
+    @MainActor func testM6CollectedEdition() {
+        openWindow()
+        debug("Add by code…")
+        let code = app.windows["Add by Code"].textFields.firstMatch
+        XCTAssert(code.waitForExistence(timeout: 5))
+        code.click()
+        code.typeText("9781607066019\r")
+        // Pick the first result, if the lookup shows a list.
+        let results = window.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'saga'"))
+        XCTAssert(results.firstMatch.waitForExistence(timeout: 25), "no result for the ISBN")
+        if !window.checkBoxes["Comic (collected edition)"].exists { results.firstMatch.click() }
+        let comic = window.checkBoxes["Comic (collected edition)"]
+        XCTAssert(comic.waitForExistence(timeout: 5), "no comic toggle")
+        if (comic.value as? Int) != 1 { comic.click() }
+        XCTAssertEqual(comic.value as? Int, 1, "the comic toggle didn't turn on")
+        tap("Add")
+        for answer in ["Not now"] where button(answer).waitForExistence(timeout: 2) { tap(answer) }
+        XCTAssert(tabs.firstMatch.waitForExistence(timeout: 5), "no tab")
+        tabs.firstMatch.click()
+        // The tab's book.pages icon sits inside its button, which hides it
+        // from the runner, so this one is checked on the screenshot.
+        shot("M6: collected edition")
+        print("M6 stats: \(stats)")
+    }
+}
