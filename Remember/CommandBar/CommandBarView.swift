@@ -24,6 +24,7 @@ struct CommandBarView: View {
         .frame(width: CommandPanel.size.width, height: CommandPanel.size.height, alignment: .top)
         .onAppear { focused = true }
         .onChange(of: model.shown) { focused = true }
+        .onChange(of: rows.count, initial: true) { model.rowCount = rows.count }
         .onChange(of: model.text) {
             model.highlight = 0
             model.hint = nil
@@ -44,18 +45,6 @@ struct CommandBarView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
                 .onSubmit(submit)
-                .onKeyPress(phases: .down) { _ in
-                    // After a mark, any key closes the bar.
-                    guard model.message != nil else { return .ignored }
-                    controller.hide()
-                    return .handled
-                }
-                .onKeyPress(.upArrow) { move(-1) }
-                .onKeyPress(.downArrow) { move(1) }
-                .onKeyPress(.escape) {
-                    controller.hide()
-                    return .handled
-                }
 
             if let hint = model.hint {
                 Text(hint)
@@ -90,12 +79,6 @@ struct CommandBarView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.separator))
         .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
-    }
-
-    private func move(_ offset: Int) -> KeyPress.Result {
-        guard model.message == nil, !rows.isEmpty else { return .ignored }
-        model.highlight = min(max(model.highlight + offset, 0), rows.count - 1)
-        return .handled
     }
 
     private func submit() {

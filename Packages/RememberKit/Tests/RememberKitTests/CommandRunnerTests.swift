@@ -7,8 +7,9 @@ import Testing
 final class FakePanel: CommandRunnerHost {
     var hidden = 0
     var shown = 0
-    func hidePanel() { hidden += 1 }
-    func showMainWindow() { shown += 1 }
+    var calls: [String] = []
+    func hidePanel() { hidden += 1; calls.append("hide") }
+    func showMainWindow() { shown += 1; calls.append("show") }
 }
 
 /// What each command does (entry 45, comics C26).
@@ -65,6 +66,13 @@ final class FakePanel: CommandRunnerHost {
         #expect(runner.run(.add, query: "gideon", book: nil, location: nil) == .close)
         #expect(navigator.selection == .add(query: "gideon"))
         #expect(closedAndShown)
+    }
+
+    /// The panel has focus, so showing the window first lets the app come
+    /// to the front.
+    @Test func theWindowShowsBeforeTheBarHides() throws {
+        runner.run(.write, query: "dune", book: dune, location: nil)
+        #expect(panel.calls == ["show", "hide"])
     }
 
     @Test func writeStartsASessionEntry() throws {

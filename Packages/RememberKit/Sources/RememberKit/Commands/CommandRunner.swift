@@ -41,8 +41,10 @@ public final class CommandRunner {
     public func run(_ verb: CommandVerb, query: String, book: Book?, location: String?) -> CommandOutcome {
         if verb == .mark, let book { return mark(book, query: query, location: location) }
 
-        host?.hidePanel()
+        // Show the window while the panel still has focus, so the app is
+        // allowed to come to the front, then hide the panel.
         host?.showMainWindow()
+        host?.hidePanel()
         let bookID = book?.id
         navigator.requestExit(for: .command { [weak self] in
             self?.carryOut(verb, query: query, bookID: bookID)
@@ -111,8 +113,8 @@ public final class CommandRunner {
             result.deferred = true
             return .close
         case .dropped:
-            host?.hidePanel()
             host?.showMainWindow()
+            host?.hidePanel()
             return .close
         }
     }
