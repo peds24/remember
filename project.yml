@@ -1,0 +1,42 @@
+name: Remember
+options:
+  deploymentTarget:
+    macOS: "15.0"
+packages:
+  RememberKit:
+    path: Packages/RememberKit
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 3.1.0
+targets:
+  Remember:
+    type: application
+    platform: macOS
+    sources: [Remember]
+    dependencies:
+      - package: RememberKit
+      - package: KeyboardShortcuts
+    info:
+      path: Remember/Info.plist
+      properties:
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleDisplayName: Remember
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peds24.remember
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: 6.0
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+schemes:
+  Remember:
+    build:
+      targets:
+        Remember: all
+    run:
+      config: Debug

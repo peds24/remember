@@ -1,0 +1,63 @@
+import AppKit
+import RememberKit
+import SwiftData
+import SwiftUI
+
+/// Creates and owns the app's shared objects.
+@MainActor
+final class AppServices: NavigatorHost {
+    let container: ModelContainer
+    let library: Library
+    let navigator: Navigator
+    let credentials: any CredentialStore
+    let http: any HTTPClient
+    let lookup: LookupService
+    let refresher: IssueListRefresher
+
+    /// Set by the menu bar label, which can reach SwiftUI's `openWindow`.
+    var openMainWindow: (() -> Void)?
+
+    static func load() -> Result<AppServices, Error> {
+        Result { AppServices(container: try ModelContainerFactory.make()) }
+    }
+
+    private init(container: ModelContainer) {
+        self.container = container
+        library = Library(context: container.mainContext)
+        navigator = Navigator(library: library)
+        credentials = KeychainCredentialStore()
+        http = URLSessionHTTPClient()
+        lookup = LookupService(http: http, credentials: credentials)
+        refresher = IssueListRefresher(library: library, lookup: lookup)
+        navigator.host = self
+    }
+
+    // MARK: Main window
+
+    /// A visible window from `Window(id: "main")`. SwiftUI names its window
+    /// with that prefix (manual check 11).
+    var isMainWindowVisible: Bool {
+        NSApp.windows.contains { $0.isVisible && Self.isMain($0) }
+    }
+
+    func showMainWindow() {
+        NSApp.activate()
+        if let openMainWindow {
+            openMainWindow()
+        } else {
+            NSApp.windows.first(where: Self.isMain)?.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    func replyToTerminate(_ shouldQuit: Bool) {
+        NSApp.reply(toApplicationShouldTerminate: shouldQuit)
+    }
+
+    private static func isMain(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix("main") ?? false
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var services: AppServices?
+}
