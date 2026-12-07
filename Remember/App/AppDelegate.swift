@@ -1,4 +1,6 @@
 import AppKit
+import KeyboardShortcuts
+import os
 import RememberKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -26,6 +28,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let loadError { showBrokenStoreAlert(loadError) }
     }
 
+    /// Opening from the Dock or Finder shows the command bar. A launch at
+    /// login starts hidden, with only the hotkey and the menu bar icon.
+    @MainActor
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let launchedAtLogin = NSAppleEventManager.shared().currentAppleEvent?
+            .paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        Logger(subsystem: "Remember", category: "launch")
+            .notice("launchedAtLogin = \(launchedAtLogin, privacy: .public)")
+        guard let services else { return }
+        KeyboardShortcuts.onKeyUp(for: .toggleCommandBar) { [services] in
+            services.panelController.toggle()
+        }
+        if !launchedAtLogin { services.panelController.show() }
+    }
+
     /// The store is never touched. Both buttons quit.
     @MainActor
     private func showBrokenStoreAlert(_ error: Error) {
@@ -44,7 +61,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        services?.showMainWindow()
+        guard let services else { return false }
+        if services.isMainWindowVisible {
+            NSApp.activate()
+        } else {
+            services.panelController.show()
+        }
         return false
     }
 

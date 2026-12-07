@@ -14,12 +14,31 @@ struct MainView: View {
             VStack(spacing: 0) {
                 BinderTabsView()
                 detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .top) { errorBanner }
             }
             .background(Color.rememberBackground)
         }
         .sheet(item: Binding(get: { navigator.pendingExit }, set: { _ in })) { pending in
             StoppedAtSheet(pending: pending)
                 .interactiveDismissDisabled()
+        }
+    }
+
+    /// A command's error, when nothing else on screen shows it. The overviews
+    /// and the entry footer show their own.
+    @ViewBuilder private var errorBanner: some View {
+        switch navigator.selection {
+        case .none, .add:
+            if let message = navigator.lastError?.errorDescription {
+                Text(message)
+                    .font(.callout)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                    .padding(.top, 12)
+            }
+        default:
+            EmptyView()
         }
     }
 

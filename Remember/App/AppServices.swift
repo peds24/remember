@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Creates and owns the app's shared objects.
 @MainActor
-final class AppServices: NavigatorHost {
+final class AppServices: NavigatorHost, CommandRunnerHost {
     let container: ModelContainer
     let library: Library
     let navigator: Navigator
@@ -13,6 +13,9 @@ final class AppServices: NavigatorHost {
     let http: any HTTPClient
     let lookup: LookupService
     let refresher: IssueListRefresher
+
+    lazy var panelController = CommandPanelController(services: self)
+    lazy var commandRunner = CommandRunner(navigator: navigator, host: self)
 
     /// Set by the menu bar label, which can reach SwiftUI's `openWindow`.
     var openMainWindow: (() -> Void)?
@@ -47,6 +50,10 @@ final class AppServices: NavigatorHost {
         } else {
             NSApp.windows.first(where: Self.isMain)?.makeKeyAndOrderFront(nil)
         }
+    }
+
+    func hidePanel() {
+        panelController.hide()
     }
 
     func replyToTerminate(_ shouldQuit: Bool) {
