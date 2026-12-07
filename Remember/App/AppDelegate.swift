@@ -25,6 +25,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func applicationWillFinishLaunching(_ notification: Notification) {
         AppFonts.register()
+        #if DEBUG
+        // UI tests can force an appearance (check 13).
+        if let index = CommandLine.arguments.firstIndex(of: "-uiAppearance"),
+           CommandLine.arguments.indices.contains(index + 1) {
+            NSApp.appearance = NSAppearance(named: CommandLine.arguments[index + 1] == "dark" ? .darkAqua : .aqua)
+        }
+        #endif
         if let loadError { showBrokenStoreAlert(loadError) }
     }
 
