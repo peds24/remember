@@ -10,7 +10,9 @@ struct AddBookView: View {
     @State private var leaving = false
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: a Group hands its modifiers to its children,
+        // and before the flow exists there are none, so the task never ran.
+        ZStack(alignment: .top) {
             if let flow {
                 AddFlowContent(flow: flow)
                     .onChange(of: flow.state.destination) { _, destination in
