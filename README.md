@@ -6,7 +6,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 ![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)
-![Status: early design](https://img.shields.io/badge/status-early%20design-orange.svg)
+![Status: in development](https://img.shields.io/badge/status-in%20development-yellow.svg)
 
 </div>
 
@@ -23,12 +23,24 @@ It only tracks what you're reading right now. No backlog, no shelves, no social 
   - `write <book>` starts a new entry
   - `remember <book>` shows your latest entry, and you can flip back through older ones
   - `finish <book>` marks it done and opens a review with a rating out of 5
-- **Writing that stays out of the way.** A focus mode like Bear or Ulysses, set in Literata. Markdown formats as you type and the symbols stay hidden. New entries show faded prompts that disappear when you start writing.
+  - `mark <book> <page>` logs where you stopped without writing anything
+- **Writing that stays out of the way.** Notes are plain markdown, set in Literata. New entries show faded prompts that disappear when you start writing. Formatting as you type, with the symbols hidden like Bear or Ulysses, comes with the editor work.
 - **Book stats instead of word counts.** Progress, pages or chapters left, when you started, and a rough reading time, all worked out from where you say you stopped.
 - **Light and dark themes.**
 - **Everything stays on your Mac.** No account, no cloud.
 
-Books come first. Comics support (issues, collected editions) is planned.
+## Comics
+
+I read a lot of comics, so they get their own handling.
+
+- **Single issues** come in by barcode through [Metron](https://metron.cloud). Metron needs a free account.
+- **Collected editions** (trades, omnibuses) are just books, found by ISBN like anything else.
+- **Series** get one tab for the whole run. I log each issue I read, and Remember tells me when the next one is out.
+- **Marks** are for when I read without writing anything: `mark absolute batman #15` and it's logged.
+
+### Setup
+
+Open Settings → Accounts and add your Metron username and password. You can also add a Google Books API key there, which is optional and only helps when Open Library comes up empty. Both are kept in your Mac's keychain, never in a file.
 
 ## Install
 
@@ -40,7 +52,24 @@ brew install --cask peds24/tap/remember
 
 ## Building from source
 
-Coming once the Xcode project exists. You'll need a Mac running macOS 15 or later and Xcode.
+You'll need a Mac running macOS 15 or later and Xcode 27 or later. The Xcode project is generated from `project.yml`, so it isn't in the repo.
+
+```sh
+brew install xcodegen
+xcodegen generate
+```
+
+Then open `Remember.xcodeproj` in Xcode and run it, or build from the terminal:
+
+```sh
+xcodebuild -project Remember.xcodeproj -scheme Remember build
+```
+
+**First open.** The app isn't signed with a paid Apple account, so macOS will block it the first time. Go to System Settings → Privacy & Security and click "Open Anyway".
+
+**Hotkey.** ⌃⌥R opens the command bar from any app. You can change it in Settings.
+
+**Your data.** Everything lives in `~/Library/Application Support/Remember/`, which Time Machine backs up.
 
 ## How it's being built
 

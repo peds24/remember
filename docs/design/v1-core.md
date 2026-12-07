@@ -112,8 +112,9 @@ I want to do with which book."
 
     v1 core uses a plain text editor (see [Editor boundary](#editor-boundary)).
     Entries are stored as markdown text either way.
-*   **Comics.** No issues, series, or collected editions in v1. The model only
-    has to leave room for them (Goal 9).
+*   ~~**Comics.** No issues, series, or collected editions in v1. The model only
+    has to leave room for them (Goal 9).~~ Comics are in v1 now. See
+    [comics.md](./comics.md).
 *   **Backlog or want-to-read lists.** A book exists in the app only from the
     day I start it.
 *   **Reading timer.** Reading time is estimated, never measured.
@@ -253,7 +254,7 @@ Two pieces:
                                        │     │      ├ Add screen ─────────┼──► AddBookFlow
                                        ▼     │      └ Stats bar           │       │
                                    Navigator ◄──── selection ─────────────┤       ▼
-                          (selection + exit guard)                        │  BookLookupService
+                          (selection + exit guard)                        │  LookupService
                                        │     └──────────────┬─────────────┘  ├ OpenLibraryClient
                                        │                    │ reads           └ GoogleBooksClient
                                        ▼ writes             ▼
@@ -276,8 +277,10 @@ so turning on sync later doesn't need the data reshaped:
 3.  Every relationship is optional and has an inverse.
 
 The models are defined inside a versioned schema (`RememberSchemaV1`, a
-SwiftData `VersionedSchema`) from day one. Later changes, like the comics
-fields, go in as a new lightweight schema version.
+SwiftData `VersionedSchema`) from day one. Later changes go in as a new
+lightweight schema version. The comics fields went straight into
+`RememberSchemaV1`, since no store existed yet. See
+[comics.md](./comics.md) entry C1 for them.
 
 **`Book`**
 
@@ -420,7 +423,7 @@ offers `add` with the same text.
 
 ### Book lookup
 
-`BookLookupService` (in RememberKit) does a search and returns up to 10
+`LookupService` (in RememberKit) does a search and returns up to 10
 `BookCandidate` values. Each has: title, author, ISBN, page count, cover URL,
 year, source, and sourceID.
 
@@ -878,16 +881,20 @@ left out here.
 ## Non-Functional Requirements
 
 *   **Privacy.** Everything stays on the Mac.
-    *   The only network calls are book lookups and cover downloads. They
-        send the search text or ISBN to Open Library and, as a fallback,
-        Google Books.
-    *   No accounts, analytics, or crash reporting.
+    *   The only network calls are book lookups, cover downloads, Metron
+        lookups, and issue-list refreshes. They send the search text, ISBN,
+        or barcode to Open Library, Google Books as a fallback, and Metron.
+    *   Every client sends the same generic User-Agent. Metron also gets my
+        login. Nothing else about me is sent.
+    *   A Metron login and a Google key, both optional and kept in the
+        Keychain. No analytics or crash reporting.
 *   **Data safety.** The local store is the only copy. See Risks &
     Mitigations.
 *   **Performance.** One person's library is tens of books and hundreds of
     entries, so stats are recalculated on the fly. Each lookup provider gets
     8 s at most, so the worst case before only "Add by hand" is offered is
-    16 s.
+    16 s. The Metron search runs alongside the book search, so that doesn't
+    change. An issue-list refresh can take up to 30 s, in the background.
 *   **Rollout.** Ships as an ad-hoc signed, not notarized, Homebrew cask from
     `peds24/tap`. The schema is versioned from day one (`RememberSchemaV1`),
     so later model changes go in as new schema versions.
@@ -899,7 +906,7 @@ left out here.
 | The local store is the only copy | Notes lost if the Mac dies without a backup | Time Machine backs up `~/Library/Application Support/`. Export is the planned fix. Accepted for v1. |
 | Each update has a new ad-hoc signing identity | With a sandbox, an update could be refused access to the store | No App Sandbox in v1, so there's no container to check. Revisit if the app moves to the App Store or a paid Team ID. |
 | Store corruption or a failed schema migration | App can't open the notes | Versioned schema from V1, with only lightweight (additive) changes planned. The app shows the file's path with "Show in Finder" and never replaces the file, so it can be restored from Time Machine. |
-| Google Books shared quota (HTTP 429), or Open Library changing its response format | Lookup finds nothing | Each provider falls back to the other, then to "Add by hand". Decode tests run against saved responses so format changes show up as test failures. |
+| Google Books quota (HTTP 429), or Open Library changing its response format | Lookup finds nothing | Each provider falls back to the other, then to "Add by hand". My own Google key avoids the shared quota. Decode tests run against saved responses so format changes show up as test failures. |
 | An author request in the Open Library ISBN path fails | Missing author name | Keep what the edition returned. The book can be fixed with Edit book. |
 | Lookup page count is wrong for my edition | Can't record my real page | The over-total prompt offers "Change to N pages". Edit book covers the rest. |
 | Hotkey clashes with another app or a system shortcut | Command bar doesn't open | The default ⌃⌥R avoids Spotlight, Raycast, and macOS's input-source shortcut (⌃⌥Space). Any clash can be fixed in Settings. |
@@ -908,6 +915,9 @@ left out here.
 | Reading time counts pages read before the book was added | Estimate too high for books added mid-read | Accepted. Fixing it would need a "starting page" field on `add`. |
 | A wrong `finish` | Book leaves the tabs | An empty `finish` query never picks a book. "Undo finish" on the overview covers the rest. |
 | An ad-hoc signed update may need the login item approved again | Hotkey not ready after login until approved | Settings shows the login item's real status, with a button that opens System Settings → Login Items. |
+| Metron is down or rate-limits me | No new series or issues found | Every problem has a message and "Add by hand". Writing and marking never need Metron. Next-issue dates, "out since", and suggestions use the last saved list. |
+| macOS asks for keychain access after updates | An extra prompt | Accepted while the app is ad-hoc signed (decided 2026-12-04). A stable signing identity is a future improvement. |
+| My login or key ends up in a test fixture in the public repo | A leaked login | `FixtureSecretsTests` (comics entry C9) fails if a fixture contains an `Authorization:` header, `key=`, or the `METRON_USER` or `METRON_PASS` values when they're set. |
 
 ## Additional Resources
 
@@ -925,8 +935,8 @@ left out here.
     risk.
 *   **iCloud sync.** The steps under [Storage](#storage), once there's a paid
     Apple Developer account.
-*   **Comics.** An `issue` unit and an optional volume field on `Entry`, added
-    in `RememberSchemaV2`.
+*   ~~**Comics.** An `issue` unit and an optional volume field on `Entry`, added
+    in `RememberSchemaV2`.~~ Done in v1. See [comics.md](./comics.md).
 *   **iOS app.** Reuses RememberKit as-is.
 
 --------------------------------------------------------------------------------
@@ -971,11 +981,12 @@ left out here.
 | --- | --- | --- |
 | 1. Kit core | 1-12 | `swift test --package-path Packages/RememberKit` passes the step 1 test files (entry 12). |
 | 2. Lookup | 13-17 | The step 2 test files pass (entry 17). |
-| 3. Logic | 18-21 | All RememberKit tests pass, and the iOS build check passes. |
-| 4. App shell | 22-31 | `xcodegen generate` and the macOS build succeed with no warnings. Manual checks 16 and 18 pass. |
-| 5. Main window | 32-41, 51 | The build has no warnings. Manual checks 3, 4, 5, 13, 14, and 15 pass, using the Debug menu (entry 51) and the overview. |
-| 6. Command bar | 42-46 | The build has no warnings. Manual checks 1, 2, 6, 7, 8, 9, 10, 11, 12, and 17 pass. |
-| 7. Docs | 47-50 | The README build steps work from a fresh clone. |
+| CA. Comics kit: data and lookup | [comics](./comics.md) C1-C9 | Runs after step 2. All RememberKit tests pass. |
+| 3. Logic (with comics CB, C10-C17) | 18-21 | All RememberKit tests pass, and the iOS build check passes. |
+| 4. App shell (with comics C18-C19) | 22-31 | `xcodegen generate` and the macOS build succeed with no warnings. Manual checks 16 and 18 pass. |
+| 5. Main window (with comics C20-C25) | 32-41, 51 | The build has no warnings. Manual checks 3, 4, 5, 13, 14, and 15 pass, using the Debug menu (entry 51) and the overview. |
+| 6. Command bar (with comics C26) | 42-46 | The build has no warnings. Manual checks 1, 2, 6, 7, 8, 9, 10, 11, 12, and 17 pass, and comics M8-M10. |
+| 7. Docs (with comics C27-C31) | 47-50 | The README build steps work from a fresh clone. |
 
 Each entry below belongs to exactly one step. Entries 46 and 51 change files
 created in earlier steps. Entry 21 is the list of test cases that entries 12,
@@ -998,7 +1009,8 @@ Paths are relative to the repo root.
     *   One test target `RememberKitTests` (Swift Testing), with
         `resources: [.copy("Fixtures")]`, so files load from
         `Bundle.module.url(forResource:withExtension:subdirectory: "Fixtures")`.
-    *   Sources import Foundation, SwiftData, and Observation only.
+    *   Sources import Foundation, SwiftData, and Observation only. Comics
+        (C29) adds Security and Synchronization.
     *   Every type and member the app uses is `public`.
 
 ##### 2. `Packages/RememberKit/Sources/RememberKit/Models/RememberSchemaV1.swift` (Create)
@@ -1270,7 +1282,7 @@ Paths are relative to the repo root.
         through `ISBN.normalize`.
     *   `http://` thumbnails are rewritten to `https://`.
 
-##### 16. `Packages/RememberKit/Sources/RememberKit/Lookup/BookLookupService.swift` (Create)
+##### 16. `Packages/RememberKit/Sources/RememberKit/Lookup/LookupService.swift` (Create)
 
 *   **Type / Scope**: `public final class`, which handles fallback and
     deadlines.
@@ -1278,9 +1290,10 @@ Paths are relative to the repo root.
     *   `init(openLibrary:googleBooks:providerDeadline: Duration = .seconds(8),
         coverDeadline: Duration = .seconds(5))`.
     *   `convenience init(http: HTTPClient = URLSessionHTTPClient())`.
-    *   `lookup(_ query: String) async -> LookupResult`.
-        *   `LookupResult` is declared here: `.found([BookCandidate])` (at
-            most 10) or `.nothing`.
+    *   `lookup(_ query: String) async -> LookupResults`.
+        *   `LookupResults` is declared here. `results.books` holds at most 10
+            `BookCandidate`s, and `isEmpty` is true when nothing was found.
+            Comics (C29) adds series and issues to it.
         *   If `ISBN.normalize(query)` returns a value, it uses
             `lookup(isbn13:)`. Otherwise it uses `search(title:)`.
         *   Open Library runs under `providerDeadline`. If it throws,
@@ -1330,7 +1343,7 @@ Paths are relative to the repo root.
         encode. The stub compares decoded query items, so `+` and `%20`
         match.
     *   **Test files:** `OpenLibraryClientTests.swift`,
-        `GoogleBooksClientTests.swift`, and `BookLookupServiceTests.swift`.
+        `GoogleBooksClientTests.swift`, and `LookupServiceTests.swift`.
         The cases are in entry 21.
 
 #### Step 3: Logic
@@ -1367,6 +1380,8 @@ Paths are relative to the repo root.
         *   `defaultsKey = "minutesPerPage"`
 
 ##### 19. `Packages/RememberKit/Sources/RememberKit/Navigation/` (Create): `EntryExitGuard.swift`, `Navigator.swift`, and test files `EntryExitGuardTests.swift`, `NavigatorTests.swift`
+
+*   **Comics:** [C15](./comics.md#c15-packagesrememberkitsourcesrememberkitnavigation-modify-created-in-v1-core-step-3-entryexitguardswift-navigatorswift) replaces `PendingExit` below. It gains `decision: ExitDecision`.
 
 *   **Type / Scope**: The exit guard and navigation state. They live in
     RememberKit so they can be unit tested
@@ -1459,7 +1474,7 @@ Paths are relative to the repo root.
         *   An empty query returns the first `limit` books in activity
             order.
     *   **`@MainActor @Observable final class AddBookFlow`:**
-        *   `init(query:, previous: Destination, lookup: BookLookupService,
+        *   `init(query:, previous: Destination, lookup: LookupService,
             library: Library)`.
         *   **Stored:**
             *   `results: [BookCandidate]`
@@ -1509,8 +1524,8 @@ Paths are relative to the repo root.
 *   **Proposed Changes**:
     *   **`ValuesTests`:**
         *   each known string → its case, and back
-        *   `"issue"` → `ProgressUnit.unknown("issue")`, which stores back
-            as `"issue"`
+        *   `"volume"` → `ProgressUnit.unknown("volume")`, which stores back
+            as `"volume"` (`"issue"` is a known unit now)
     *   **`ISBNTests`:**
         *   `"0-306-40615-2"` → `"9780306406157"`
         *   `"080442957x"` → `"9780804429573"`
@@ -1609,13 +1624,13 @@ Paths are relative to the repo root.
         *   **`gb-isbn10-only`:** the ISBN-10 is converted to the
             ISBN-13 `isbn`.
         *   **Empty:** `[]`.
-    *   **`BookLookupServiceTests`:**
+    *   **`LookupServiceTests`:**
         *   **Fallback:**
             *   an Open Library hit → the stub's `calls` has no
                 googleapis.com URL
             *   Open Library `.error(.network)` → Google's results
             *   Open Library empty → Google's results
-            *   both empty → `.nothing`
+            *   both empty → `isEmpty`
             *   Open Library `.delayed(.seconds(1), then: …)` with
                 `providerDeadline: .milliseconds(100)` → Google's results
         *   **ISBN path:** `"978-0-593-13520-4"` → requests go to
@@ -1715,7 +1730,7 @@ Paths are relative to the repo root.
             *   `openManualForm` → `.manualForm`, then `back()` → `.results`
             *   `cancel()` → `.done(previous)`
         *   **Failures:**
-            *   `.nothing` → `.results` with an empty `results`
+            *   an empty lookup (`isEmpty`) → `.results` with an empty `results`
             *   cover `.error` → the book is saved with `coverImage` nil
             *   `submitManual(title: "  ")` → `error == "Title can't be
                 empty."`, and the state is still `.manualForm`
@@ -1774,7 +1789,7 @@ Paths are relative to the repo root.
             *   `container`
             *   `library` (`Library(context: container.mainContext)`)
             *   `navigator` (`Navigator(library:)`)
-            *   `lookup` (`BookLookupService()`)
+            *   `lookup` (`LookupService()`)
         *   As the last line of `init`, it sets `navigator.host = self`.
     *   **`NavigatorHost`:**
         *   `showMainWindow()` calls `NSApp.activate()`, then
@@ -2008,6 +2023,8 @@ Paths are relative to the repo root.
 
 ##### 37. `Remember/MainWindow/EntryFooterView.swift` (Create)
 
+*   **Comics:** [C22](./comics.md#c22-remembermainwindow-modify-entryfooterviewswift-stoppedatsheetswift-entrydetailviewswift) replaces back/forward below. They step through `book.navigableEntries`, so they skip marks.
+
 *   **Type / Scope**: SwiftUI view.
 *   **Proposed Changes**:
     *   **"Stopped at <unit>" field:** hidden on reviews.
@@ -2162,6 +2179,8 @@ Paths are relative to the repo root.
 
 ##### 45. `Remember/CommandBar/CommandRunner.swift` (Create)
 
+*   **Comics:** [C26](./comics.md#c26-remembercommandbarcommandrunnerswift-and-commandbarviewswift-modify-created-in-v1-core-step-6) replaces `run`'s signature and `remember` below. `run` returns a `CommandOutcome`, `mark` stays in the bar, and `remember` opens the newest of `book.navigableEntries`.
+
 *   **Type / Scope**: `@MainActor final class`.
 *   **Proposed Changes**: `init(services: AppServices)`, holding `unowned
     let services`.
@@ -2279,7 +2298,7 @@ Paths are relative to the repo root.
     *   `BookMatcher`
     *   `ISBN`
     *   the two clients
-    *   `BookLookupService`
+    *   `LookupService`
     *   `AddBookFlow`
 
     The SwiftUI and AppKit views are checked by hand.
