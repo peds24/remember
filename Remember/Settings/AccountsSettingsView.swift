@@ -1,3 +1,4 @@
+import AppKit
 import RememberKit
 import SwiftUI
 
@@ -49,8 +50,14 @@ private struct AccountsForm: View {
         .onChange(of: focus) { old, _ in
             if let old { save(old) }
         }
-        .onDisappear {
-            for key in CredentialKey.allCases { save(key) }
+        // Quitting or closing the window doesn't move focus, so a value
+        // still in its field is saved here too.
+        .onDisappear(perform: saveAll)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            saveAll()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { _ in
+            saveAll()
         }
     }
 
@@ -91,6 +98,10 @@ private struct AccountsForm: View {
         case .metronUsername: metronUser
         case .metronPassword: metronPass
         }
+    }
+
+    private func saveAll() {
+        for key in CredentialKey.allCases { save(key) }
     }
 
     private func save(_ key: CredentialKey) {
