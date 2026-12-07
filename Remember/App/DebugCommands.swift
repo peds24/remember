@@ -35,16 +35,18 @@ struct DebugCommands: Commands {
         }
     }
 
-    /// Dates the issue after where I stopped `nextInDays` from today, and
-    /// the one after that 60 days out. Earlier issues get past dates so the
-    /// order holds. IDs and labels are kept.
+    /// The issue I'll log next (the one after where I stopped) is already
+    /// out, and the one after that comes out `nextInDays` from today, so
+    /// logging an issue shows the banner the check expects (M3, M4).
+    /// Earlier issues get past dates so the order holds. IDs and labels are
+    /// kept.
     @MainActor
     private func loadStub(_ services: AppServices, nextInDays: Int) {
         guard let book = services.navigator.selectedBook, book.isSeries,
               let reading = book.shownReading else { return }
         let stop = book.currentStop(in: reading)?.value ?? 0
         var items = book.issues?.items ?? []
-        while items.count < stop + 2 {
+        while items.count < stop + 3 {
             let number = items.count + 1
             items.append(.init(metronID: 990_000 + number, label: "\(number)", coverURL: nil,
                                coverDay: nil, storeDay: nil))
@@ -55,12 +57,12 @@ struct DebugCommands: Commands {
         }
         for index in items.indices {
             items[index].coverDay = nil
-            if index < stop {
+            if index <= stop {
                 items[index].storeDay = day(-30 * (stop - index) - 1)
-            } else if index == stop {
+            } else if index == stop + 1 {
                 items[index].storeDay = day(nextInDays)
             } else {
-                items[index].storeDay = day(60 + 30 * (index - stop - 1))
+                items[index].storeDay = day(60 + 30 * (index - stop - 2))
             }
         }
         try? services.library.replaceIssueList(IssueList(items: items), on: book)

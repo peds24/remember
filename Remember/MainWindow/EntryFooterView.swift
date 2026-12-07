@@ -137,6 +137,7 @@ private struct IssueField: View {
             Text("Issue")
             TextField(suggested.map { "#\($0)" } ?? "#", text: $text)
                 .frame(width: 90)
+                .accessibilityIdentifier("issueField")
                 .textFieldStyle(.roundedBorder)
                 .textInputSuggestions(DisplayText.issueSuggestions(book.issues, around: stop), id: \.self) {
                     Text("#\($0)").textInputCompletion($0)
