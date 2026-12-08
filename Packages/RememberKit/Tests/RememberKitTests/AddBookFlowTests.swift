@@ -491,4 +491,44 @@ import Testing
         let (flow, _) = await addedWithNoCover(fromScan: false)
         #expect(!flow.offersCoverPhoto)
     }
+
+    // MARK: Starting at the issue I added
+
+    static func issue(_ number: Int) -> IssueCandidate {
+        IssueCandidate(metronID: 152000 + number, label: "\(number)", series: issueOne.series,
+                       coverURL: URL(string: coverURL), writers: "", coverDay: nil, storeDay: nil)
+    }
+
+    private func addedFromIssue(_ number: Int, answer: AddBookFlow.IssueAnswer) async throws -> Book {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issue(number))
+        await flow.refreshTask?.value
+        guard case .askIssue(let bookID, _) = flow.state else { throw TestFailure("expected .askIssue") }
+        flow.answerIssue(answer)
+        await flow.startingPointTask?.value
+        return try #require(try library.book(id: bookID))
+    }
+
+    @Test func notNowOnANewerIssueCountsTheEarlierOnesAsRead() async throws {
+        let book = try await addedFromIssue(2, answer: .notNow)
+        let reading = try #require(book.openReading)
+        #expect(book.currentStop(in: reading)?.value == 1)
+        #expect(book.issues?.next(after: book.currentStop(in: reading)?.value)?.label == "2")
+    }
+
+    @Test func notNowOnTheFirstIssueAddsNothing() async throws {
+        let book = try await addedFromIssue(1, answer: .notNow)
+        #expect(book.allEntriesByDate.isEmpty)
+    }
+
+    @Test func markingANewerIssueReadStillStopsThere() async throws {
+        let book = try await addedFromIssue(3, answer: .markRead)
+        let reading = try #require(book.openReading)
+        #expect(book.currentStop(in: reading)?.value == 3)
+    }
+}
+
+struct TestFailure: Error {
+    let message: String
+    init(_ message: String) { self.message = message }
 }

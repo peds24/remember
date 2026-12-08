@@ -63,6 +63,9 @@ public final class AddBookFlow {
     public private(set) var wroteIssue = false
     /// The issue-list refresh started after saving a series.
     public private(set) var refreshTask: Task<Void, Never>?
+    /// After "Not now" on a series added from an issue: waits for the issue
+    /// list, then counts the issues before it as read.
+    public private(set) var startingPointTask: Task<Void, Never>?
     /// True when this add came from the scanner, so the book is in my hand
     /// and a photo of its cover can be offered.
     public var fromScan = false
@@ -285,7 +288,26 @@ public final class AddBookFlow {
                 state = .done(.book(book.id))
             case .notNow:
                 state = .done(.book(book.id))
+                startAt(issue, on: book)
             }
+        }
+    }
+
+    /// Adding a newer issue means I've read everything before it, so the
+    /// series starts at that issue: a mark goes on the issue before it, once
+    /// the issue list is in. Nothing for the first issue, or when the list
+    /// doesn't have it.
+    private func startAt(_ issue: IssueCandidate, on book: Book) {
+        let refresh = refreshTask
+        let library = library
+        startingPointTask = Task { @MainActor in
+            await refresh?.value
+            guard let list = book.issues, let reading = book.openReading,
+                  book.currentStop(in: reading) == nil,
+                  let position = list.position(ofMetronID: issue.metronID) ?? list.position(ofLabel: issue.label),
+                  position > 1 else { return }
+            let before = list.items[position - 2]
+            _ = try? library.addMark(on: book, value: nil, label: before.label)
         }
     }
 

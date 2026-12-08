@@ -286,6 +286,9 @@ I want the cover of the copy I own, not whichever edition Open Library shows fir
 ### Add by hand is the fallback, not the next step
 On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
 
+### Adding a newer issue starts the series there
+If I add a series from issue #2 and pick "Not now", I've read everything before it. So #1 counts as read and the series shows #2 as next, instead of starting me at #1. "Write about #2" and "Just mark it read" already put me at #2.
+
 ### The camera preview is mirrored
 The scanner and the cover photo show the camera like a mirror, so when I move the book left it moves left on screen. That makes lining it up in the box easier. Only the preview is flipped. What gets read and saved isn't.
 
