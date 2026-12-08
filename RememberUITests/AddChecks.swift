@@ -10,6 +10,7 @@ final class AddChecks: RememberUITestCase {
         XCTAssert(searchField.waitForExistence(timeout: 5), "no search box")
         XCTAssertEqual(searchField.value as? String ?? "", "")
         XCTAssertTrue(searchField.hasKeyboardFocus, "the search box isn't focused")
+        XCTAssertFalse(hasText("Nothing found"), "an empty add screen says Nothing found")
     }
 
     @MainActor func testSearchFromTheBox() {

@@ -5,6 +5,8 @@ import SwiftUI
 /// The main window: sidebar, binder tabs, and whatever's selected.
 struct MainView: View {
     @Environment(Navigator.self) private var navigator
+    @State private var showingScanner = false
+    @State private var guardClosedAt = Date.distantPast
 
     var body: some View {
         NavigationSplitView {
@@ -22,9 +24,25 @@ struct MainView: View {
             StoppedAtSheet(pending: pending)
                 .interactiveDismissDisabled()
         }
-        .sheet(isPresented: Binding(get: { navigator.scannerOpen },
+        .sheet(isPresented: Binding(get: { showingScanner },
                                     set: { if !$0 { navigator.closeScanner() } })) {
             ScanSheet()
+        }
+        // A sheet asked for while "Where did you stop?" is still closing can
+        // get dropped, so the scanner waits for that one to finish.
+        .onChange(of: navigator.pendingExit == nil) { _, cleared in
+            if cleared { guardClosedAt = .now }
+        }
+        .onChange(of: navigator.scannerOpen) { _, open in
+            guard open else {
+                showingScanner = false
+                return
+            }
+            let wait = max(0, 0.4 - Date.now.timeIntervalSince(guardClosedAt))
+            Task {
+                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                showingScanner = navigator.scannerOpen
+            }
         }
     }
 

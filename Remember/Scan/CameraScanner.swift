@@ -22,13 +22,9 @@ final class CameraScanner {
     /// "That's not a book or comic barcode", while the last steady barcode
     /// was neither.
     private(set) var hint: String?
-    var selectedCameraID: String? {
-        didSet {
-            guard selectedCameraID != oldValue else { return }
-            UserDefaults.standard.set(selectedCameraID, forKey: Self.cameraKey)
-            if case .running = status { configure() }
-        }
-    }
+    /// The camera in use. Only a pick from the menu is saved (`choose`), so
+    /// the iPhone-first order still applies until I pick one myself.
+    private(set) var selectedCameraID: String?
 
     @ObservationIgnored let session = AVCaptureSession()
     @ObservationIgnored private let sessionQueue = DispatchQueue(label: "Remember.scan.session")
@@ -38,6 +34,10 @@ final class CameraScanner {
         Task { @MainActor in self?.receive(reading) }
     }
     @ObservationIgnored private var imageTask: Task<Void, Never>?
+    /// Set by `stop()`. A camera start that arrives later (the permission
+    /// prompt answered after the sheet closed, or a queued configure) checks
+    /// it and does nothing, so the camera never runs without the sheet.
+    @ObservationIgnored private let gate = StopGate()
     let imagePath: String?
 
     /// `imagePath` reads that image instead of a camera (UI tests).
@@ -59,6 +59,7 @@ final class CameraScanner {
     // MARK: Starting and stopping
 
     func start() {
+        gate.stopped = false
         steadiness.reset()
         hint = nil
         if let imagePath {
@@ -81,30 +82,44 @@ final class CameraScanner {
 
     /// Stops the camera. Called whenever the sheet goes away.
     func stop() {
+        gate.stopped = true
         imageTask?.cancel()
         imageTask = nil
         let session = session
-        sessionQueue.async { if session.isRunning { session.stopRunning() } }
+        sessionQueue.async { session.stopRunning() }
     }
 
-    /// "Scan again": back to looking, with a fresh count.
+    /// "Scan again": back to looking, with a fresh count. The camera was
+    /// stopped when the comic settled, so it starts again.
     func rescan() {
+        gate.stopped = false
         steadiness.reset()
         hint = nil
-        status = .running
-        if let imagePath { startImage(imagePath) }
+        if let imagePath {
+            startImage(imagePath)
+        } else {
+            status = .running
+            configure()
+        }
+    }
+
+    /// A pick from the camera menu: saved for next time, and used now.
+    func choose(_ id: String?) {
+        guard id != selectedCameraID else { return }
+        selectedCameraID = id
+        UserDefaults.standard.set(id, forKey: Self.cameraKey)
+        if case .running = status { configure() }
     }
 
     private func startCamera() {
+        guard !gate.stopped else { return }
         cameras = Self.findCameras()
         guard !cameras.isEmpty else {
             status = .noCamera
             return
         }
         let saved = UserDefaults.standard.string(forKey: Self.cameraKey)
-        let id = cameras.first { $0.uniqueID == saved }?.uniqueID ?? cameras[0].uniqueID
-        // Set without the didSet's reconfigure: configure runs right below.
-        if selectedCameraID != id { selectedCameraID = id }
+        selectedCameraID = cameras.first { $0.uniqueID == saved }?.uniqueID ?? cameras[0].uniqueID
         status = .running
         configure()
     }
@@ -126,11 +141,14 @@ final class CameraScanner {
     }
 
     private func configure() {
-        guard let device = cameras.first(where: { $0.uniqueID == selectedCameraID }) ?? cameras.first else { return }
+        guard !gate.stopped,
+              let device = cameras.first(where: { $0.uniqueID == selectedCameraID }) ?? cameras.first else { return }
         let session = session
         let reader = reader
         let frameQueue = frameQueue
+        let gate = gate
         sessionQueue.async {
+            guard !gate.stopped else { return }
             session.beginConfiguration()
             session.inputs.forEach(session.removeInput)
             session.outputs.forEach(session.removeOutput)
@@ -176,5 +194,15 @@ final class CameraScanner {
             status = .done(outcome)
             stop()
         }
+    }
+}
+
+/// A flag shared with the session queue.
+private final class StopGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var stopped: Bool {
+        get { lock.withLock { value } }
+        set { lock.withLock { value = newValue } }
     }
 }

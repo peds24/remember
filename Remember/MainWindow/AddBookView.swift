@@ -28,7 +28,7 @@ struct AddBookView: View {
                                    lookup: services.lookup, library: services.library,
                                    refresher: services.refresher)
             self.flow = flow
-            if let issue = navigator.takePendingIssue() {
+            if let issue = navigator.takePendingIssue(for: query) {
                 await flow.start(picking: issue)
             } else {
                 await flow.start()
@@ -233,7 +233,8 @@ private struct ResultsList: View {
                     }
                 }
             }
-            if flow.results.isEmpty, flow.error == nil {
+            // An empty add screen (＋ Add, ⌘N) hasn't searched for anything.
+            if flow.results.isEmpty, flow.error == nil, !flow.query.isEmpty {
                 Text("Nothing found.").foregroundStyle(Color.rememberSecondaryText)
             }
             Button("Add by hand") { flow.openManualForm() }

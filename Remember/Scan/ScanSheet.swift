@@ -50,7 +50,7 @@ struct ScanSheet: View {
                 .foregroundStyle(Color.rememberSecondaryText)
             Spacer()
             if scanner.cameras.count > 1 {
-                Picker("Camera", selection: $scanner.selectedCameraID) {
+                Picker("Camera", selection: Binding(get: { scanner.selectedCameraID }, set: { scanner.choose($0) })) {
                     ForEach(scanner.cameras, id: \.uniqueID) { camera in
                         Text(camera.localizedName).tag(Optional(camera.uniqueID))
                     }

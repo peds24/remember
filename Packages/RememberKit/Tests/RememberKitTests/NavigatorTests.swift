@@ -366,7 +366,19 @@ final class FakeHost: NavigatorHost {
             coverURL: nil, writers: "", coverDay: nil, storeDay: nil)
         navigator.add(issue: issue, query: "76194138584600111")
         #expect(navigator.selection == .add(query: "76194138584600111"))
-        #expect(navigator.takePendingIssue() == issue)
-        #expect(navigator.takePendingIssue() == nil)
+        #expect(navigator.takePendingIssue(for: "76194138584600111") == issue)
+        #expect(navigator.takePendingIssue(for: "76194138584600111") == nil)
+    }
+
+    @Test func aPendingIssueOnlyGoesToItsOwnSearch() {
+        let issue = IssueCandidate(
+            metronID: 152001, label: "1",
+            series: SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024,
+                                    publisher: nil, issueCount: nil),
+            coverURL: nil, writers: "", coverDay: nil, storeDay: nil)
+        navigator.add(issue: issue, query: "76194138584600111")
+        navigator.openAdd()
+        #expect(navigator.takePendingIssue(for: "") == nil)
+        #expect(navigator.takePendingIssue(for: "76194138584600111") == nil)
     }
 }
