@@ -78,6 +78,11 @@ public final class AddBookFlow {
     /// Runs the lookup. A cancel while it runs wins, and the results are
     /// dropped.
     public func start() async {
+        // ＋ Add opens an empty add screen: nothing to look up yet.
+        guard !query.isEmpty else {
+            state = .results
+            return
+        }
         state = .searching
         error = nil
         metronNote = nil
@@ -98,6 +103,17 @@ public final class AddBookFlow {
             metronNote = problem.userMessage(forUPC: false)
         }
         state = .results
+    }
+
+    /// Starts from an issue the scanner's confirm card already found, so it
+    /// isn't looked up again. It goes through the same duplicate check and
+    /// saving as picking it from the results.
+    public func start(picking issue: IssueCandidate) async {
+        results = LookupResults(issues: [issue])
+        error = nil
+        metronNote = nil
+        state = .results
+        await pick(issue: issue)
     }
 
     // MARK: Picking

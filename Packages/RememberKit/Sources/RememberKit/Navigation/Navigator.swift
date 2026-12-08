@@ -178,6 +178,45 @@ public final class Navigator {
         requestExit(for: .command { [weak self] in self?.startEntry(inBookWith: id) })
     }
 
+    // MARK: Adding and scanning
+
+    /// True while the scanner sheet is up.
+    public private(set) var scannerOpen = false
+    /// An issue the scanner's confirm card found, for the add screen to start
+    /// from.
+    private var pendingIssue: IssueCandidate?
+
+    /// ＋ Add and ⌘N: an empty add screen, after the exit guard.
+    public func openAdd() {
+        requestExit(for: .command { [weak self] in self?.select(.add(query: "")) })
+    }
+
+    /// 📷: the exit guard first, then an empty add screen with the scanner
+    /// over it. So a scan result never has to wait on "Where did you stop?".
+    public func openScanner() {
+        requestExit(for: .command { [weak self] in
+            self?.select(.add(query: ""))
+            self?.scannerOpen = true
+        })
+    }
+
+    public func closeScanner() {
+        scannerOpen = false
+    }
+
+    /// The confirm card's "Add": opens the add screen for that code and
+    /// leaves the issue for it to start from.
+    public func add(issue: IssueCandidate, query: String) {
+        pendingIssue = issue
+        select(.add(query: query))
+    }
+
+    /// The issue left by `add(issue:query:)`, once.
+    public func takePendingIssue() -> IssueCandidate? {
+        defer { pendingIssue = nil }
+        return pendingIssue
+    }
+
     // MARK: Comics
 
     /// Runs the next-issue check for the banner. Called after the footer

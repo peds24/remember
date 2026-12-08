@@ -330,4 +330,43 @@ final class FakeHost: NavigatorHost {
         #expect(id != blocking.id)
         #expect(try library.entry(id: id)?.book?.id == series.id)
     }
+
+    // MARK: Adding and scanning
+
+    @Test func openScannerWaitsForTheExitGuard() throws {
+        _ = try openEntry("Rocky!")
+        navigator.openScanner()
+        #expect(navigator.pendingExit != nil)
+        #expect(navigator.scannerOpen == false)
+        #expect(navigator.resolvePendingExit(.saved(10, raisingTotal: false)) == nil)
+        #expect(navigator.selection == .add(query: ""))
+        #expect(navigator.scannerOpen == true)
+    }
+
+    @Test func openScannerFromNothingOpensRightAway() {
+        navigator.openScanner()
+        #expect(navigator.scannerOpen == true)
+        #expect(navigator.selection == .add(query: ""))
+        navigator.closeScanner()
+        #expect(navigator.scannerOpen == false)
+    }
+
+    @Test func openAddShowsAnEmptyAddScreen() {
+        navigator.select(.book(book.id))
+        navigator.openAdd()
+        #expect(navigator.selection == .add(query: ""))
+        #expect(navigator.previousSelection == .book(book.id))
+    }
+
+    @Test func aPendingIssueIsTakenOnce() {
+        let issue = IssueCandidate(
+            metronID: 152001, label: "1",
+            series: SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024,
+                                    publisher: nil, issueCount: nil),
+            coverURL: nil, writers: "", coverDay: nil, storeDay: nil)
+        navigator.add(issue: issue, query: "76194138584600111")
+        #expect(navigator.selection == .add(query: "76194138584600111"))
+        #expect(navigator.takePendingIssue() == issue)
+        #expect(navigator.takePendingIssue() == nil)
+    }
 }

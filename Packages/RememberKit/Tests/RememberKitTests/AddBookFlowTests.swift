@@ -421,4 +421,42 @@ import Testing
         flow.cancel()
         #expect(flow.state.destination == ended)
     }
+
+    // MARK: Empty, and from a picked issue
+
+    static let issueOne = IssueCandidate(
+        metronID: 152001, label: "1",
+        series: SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024,
+                                publisher: nil, issueCount: nil),
+        coverURL: URL(string: coverURL), writers: "Scott Snyder", coverDay: nil, storeDay: nil)
+
+    private var pickedIssueRoutes: [String: StubHTTPClient.Response] {
+        upcRoutes.filter { $0.key != StubURL.metronUPC(Self.upc) }
+    }
+
+    @Test func anEmptyQueryLooksNothingUp() async {
+        let (flow, stub) = flow("", [:])
+        await flow.start()
+        guard case .results = flow.state else { Issue.record("expected .results"); return }
+        #expect(flow.results.isEmpty)
+        #expect(await stub.calls.isEmpty)
+    }
+
+    @Test func startingFromAPickedIssueSavesTheSeries() async throws {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        // The series' issue list refresh would outlive the test's store.
+        await flow.refreshTask?.value
+        guard case .askIssue(_, let issue) = flow.state else { Issue.record("expected .askIssue"); return }
+        #expect(issue.label == "1")
+    }
+
+    @Test func startingFromAPickedIssueChecksForDuplicates() async throws {
+        _ = try library.addSeries(
+            SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024, publisher: nil, issueCount: nil),
+            writers: "", issues: nil, cover: nil)
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        guard case .duplicate(.current, .issue) = flow.state else { Issue.record("expected .duplicate"); return }
+    }
 }
