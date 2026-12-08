@@ -269,6 +269,17 @@ Debug builds save to `Remember-Debug.store`, next to the real `Remember.store`. 
 ### Commands look different from titles in the bar
 Once the first word in the command bar is a command (`add`, `write`, and so on, or a short form like `w`), it turns the accent color in the plain system font. The title I type after it stays in Literata. That way `add project hail mary` doesn't read as one long title.
 
+## 2026-12-08
+
+### Scanning with the camera comes in now
+When I'm holding the book or comic I don't want to type a title or 17 digits. So there's a camera button that reads the barcode. This changes the comics design, which said barcodes are typed in v1 and left the camera for later. Design: [`scan-and-add.md`](scan-and-add.md).
+
+### Comics: read the printed add-on digits, and I confirm
+The Mac can read a comic's main barcode but not the small add-on next to it, and the add-on is what says which issue it is. So the app reads the 5 digits printed above it as text. That can misread, so a comic always stops on a card that shows what it read and the issue it found, and I confirm it before anything gets added.
+
+### Add and Scan go at the bottom of the sidebar
+The main window gets "＋ Add" and a camera button at the bottom of the sidebar, like Reminders' "Add List". ＋ Add opens the add screen with a search box. I picked this over toolbar buttons, and over big buttons on the empty screen.
+
 ---
 
 ## Still open
