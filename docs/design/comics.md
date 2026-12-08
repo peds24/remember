@@ -1546,8 +1546,9 @@ entry 46 removes it in step 6.
     then accept the suggested issue (#<N>) in the footer → the banner says
     "#<N+1> is out. Start it?". Start opens a new entry with #<N+1>
     suggested, the issue that's out.
-*   **M4.** "Load stub issue list (next later)", then New entry and accept →
-    the banner says "#<N> comes out <date>", and the editor keeps focus.
+*   **M4.** "Load stub issue list (next later)", then New entry and accept
+    the suggested issue (#<N>) → the banner says "#<N+1> comes out <date>",
+    and the editor keeps focus.
 *   **M5.** On a series at #14 (from M3's entries), click "Mark #15 read" on
     the overview. Then New entry, type 14 in the issue field, accept it, and
     write a note → the stats still say #15. Delete the #15 mark → the stats
