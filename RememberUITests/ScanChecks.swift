@@ -1,0 +1,55 @@
+import XCTest
+
+/// The scanner, fed a drawn barcode through `-uiScanImage` instead of a
+/// camera. Each test draws its own image into the temp folder.
+final class ScanChecks: RememberUITestCase {
+    var image: URL?
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    override func tearDownWithError() throws {
+        try super.tearDownWithError()
+        if let image { try? FileManager.default.removeItem(at: image) }
+    }
+
+    /// Launches with a drawn barcode, opens the window, and opens the scanner.
+    @MainActor func scan(_ ean13: String, addOn: String? = nil) throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("scan-\(ean13)-\(addOn ?? "none")-\(UUID().uuidString).png")
+        try BarcodeImage.png(ean13: ean13, addOn: addOn).write(to: url)
+        image = url
+        app.launchArguments = ["-uiTesting", "-uiScanImage", url.path]
+        app.launch()
+        openWindow()
+        window.buttons["Scan a barcode"].click()
+    }
+
+    @MainActor var scanSheet: XCUIElement { window.sheets.firstMatch }
+
+    @MainActor func testScanningAnISBNSearchesIt() throws {
+        try scan("9780593135204")
+        let field = window.textFields["addSearchField"]
+        XCTAssert(scanSheet.waitForNonExistence(timeout: 10), "the scanner stayed open")
+        XCTAssert(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "9780593135204")
+        let result = window.buttons.matching(NSPredicate(format: "label CONTAINS 'Project Hail Mary'")).firstMatch
+        XCTAssert(result.waitForExistence(timeout: 25), "no result for the scanned ISBN")
+    }
+
+    @MainActor func testOtherBarcodeShowsAHint() throws {
+        try scan("9771234567003")
+        let hint = scanSheet.staticTexts["That's not a book or comic barcode"]
+        XCTAssert(hint.waitForExistence(timeout: 10), "no hint")
+        XCTAssert(scanSheet.exists, "the scanner closed")
+    }
+
+    @MainActor func testCancelClosesTheSheet() throws {
+        try scan("9771234567003")
+        XCTAssert(scanSheet.waitForExistence(timeout: 5))
+        scanSheet.buttons["Cancel"].click()
+        XCTAssert(scanSheet.waitForNonExistence(timeout: 5), "Cancel didn't close the scanner")
+    }
+}

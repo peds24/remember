@@ -22,6 +22,10 @@ struct MainView: View {
             StoppedAtSheet(pending: pending)
                 .interactiveDismissDisabled()
         }
+        .sheet(isPresented: Binding(get: { navigator.scannerOpen },
+                                    set: { if !$0 { navigator.closeScanner() } })) {
+            ScanSheet()
+        }
     }
 
     /// A command's error, when nothing else on screen shows it. The overviews
