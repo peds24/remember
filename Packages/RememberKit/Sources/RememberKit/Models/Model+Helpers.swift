@@ -30,6 +30,9 @@ public extension Book {
 
     var isSeries: Bool { formatValue == .series }
 
+    /// Series and collected editions get the comic icon.
+    var isComic: Bool { isSeries || formatValue == .collected }
+
     /// The saved issue list, or nil when there's none or it can't be read.
     var issues: IssueList? { issueList.flatMap { try? IssueList(data: $0) } }
 
