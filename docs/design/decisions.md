@@ -307,6 +307,9 @@ The scanner and the cover photo show the camera like a mirror, so when I move th
 ### Comics: keep Metron, add GCD for ISBNs, better search in the app
 Metron stays for barcodes, issue lists, and covers. The Grand Comics Database comes in for looking up trades by ISBN, since Metron can't. No database does typo-tolerant search, so Remember will do that itself on top of looser searches. Design first.
 
+
+### The window opens on "Where you left off"
+Out of three looks (writing first, covers first, catching up first), I picked catching up. With nothing open, the main window lists what I'm reading: my last line, where I stopped, and one button to keep going. The command bar shows the same list before I type anything. The sidebar and tabs stay as they are. Design: [`pick-up.md`](pick-up.md).
 ---
 
 ## Still open
