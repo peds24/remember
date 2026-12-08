@@ -10,6 +10,8 @@ public enum CommandRow {
     case mark(MarkMatch)
     /// Nothing matched. Choosing it runs `add` with the same text.
     case noMatch(verb: CommandVerb, query: String)
+    /// Before I type: a book I'm reading. Choosing it runs `remember`.
+    case current(Book)
 
     /// The text for rows that aren't a book.
     public var text: String? {
@@ -17,7 +19,7 @@ public enum CommandRow {
         case .verb(let verb): verb.rawValue
         case .noMatch(.remember, let query): "No book matches '\(query)'"
         case .noMatch(_, let query): "No current read matches '\(query)'"
-        case .book, .mark: nil
+        case .book, .mark, .current: nil
         }
     }
 }
@@ -36,6 +38,10 @@ public enum CommandSuggestions {
     /// Up to 5 rows. `write`, `finish`, and `mark` look at current reads, and
     /// `remember` at every book. `add` has none.
     public static func rows(for command: ParsedCommand, in books: [Book], limit: Int = 5) -> [CommandRow] {
+        if command.isBlank {
+            let reading = LibraryOrdering.currentReads(books)
+            if !reading.isEmpty { return reading.prefix(limit).map(CommandRow.current) }
+        }
         guard let verb = command.verb else {
             return command.verbCandidates.prefix(limit).map(CommandRow.verb)
         }
@@ -60,6 +66,7 @@ public enum CommandSuggestions {
     /// Return does nothing for `finish` or `add` with no text (a stray `f`
     /// can't finish a book), or with no rows.
     public static func choice(for command: ParsedCommand, row: CommandRow?) -> CommandChoice {
+        if case .current(let book)? = row { return .run(.remember, book, location: nil) }
         guard let verb = command.verb else {
             if case .verb(let highlighted)? = row { return .fill(highlighted) }
             return .nothing
@@ -70,7 +77,7 @@ public enum CommandSuggestions {
         case .book(let book)?: return .run(verb, book, location: nil)
         case .mark(let match)?: return .run(verb, match.book, location: match.location)
         case .noMatch(_, let query)?: return .add(query)
-        case .verb?, nil: return .nothing
+        case .verb?, .current?, nil: return .nothing
         }
     }
 }

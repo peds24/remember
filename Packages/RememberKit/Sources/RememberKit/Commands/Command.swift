@@ -13,4 +13,6 @@ public struct ParsedCommand: Equatable, Sendable {
     public var query: String
     /// Every verb the first word could still be.
     public var verbCandidates: [CommandVerb]
+    /// Nothing typed yet (or only spaces): the bar lists where I left off.
+    public var isBlank = false
 }

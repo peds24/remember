@@ -17,7 +17,7 @@ public enum CommandParser {
         let typed = word.lowercased()
         let candidates = CommandVerb.allCases.filter { $0.rawValue.hasPrefix(typed) }
         return ParsedCommand(verb: candidates.count == 1 ? candidates[0] : nil,
-                             query: String(rest), verbCandidates: candidates)
+                             query: String(rest), verbCandidates: candidates, isBlank: trimmed.isEmpty)
     }
 
     /// The first word, when it resolves to exactly one verb. The bar colors

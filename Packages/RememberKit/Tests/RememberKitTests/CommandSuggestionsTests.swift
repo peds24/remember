@@ -35,7 +35,10 @@ import Testing
         }
     }
 
+    /// With nothing being read, an empty bar lists every command. (With
+    /// current reads it lists those instead; see "The empty bar".)
     @Test func emptyTextSuggestsEveryVerb() throws {
+        try library.finish(dune)
         let verbs = try rows("").compactMap { if case .verb(let verb) = $0 { verb } else { nil } }
         #expect(verbs == CommandVerb.allCases)
     }
@@ -91,6 +94,7 @@ import Testing
     }
 
     @Test func returnFillsInAVerb() throws {
+        try library.finish(dune)
         #expect(try choice("") == .fill(.add))
         #expect(try choice("re").isRun(.remember))
     }
@@ -114,6 +118,50 @@ import Testing
         #expect(book.id == dune.id)
         #expect(location == "142")
     }
+    // MARK: The empty bar: where I left off
+
+    private func currentTitles(_ rows: [CommandRow]) -> [String] {
+        rows.compactMap { if case .current(let book) = $0 { book.title } else { nil } }
+    }
+
+    @Test func theEmptyBarListsCurrentReads() throws {
+        let neuro = try library.addBook(.manual(title: "Neuromancer", author: "", pageCount: 271),
+                                        unit: .page, chapterCount: nil, cover: nil)
+        let entry = try library.startEntry(for: neuro)
+        entry.createdAt = .now.addingTimeInterval(60)
+        #expect(currentTitles(try rows("")) == ["Neuromancer", "Dune"])
+    }
+
+    @Test func theEmptyBarListsOnlyCurrentReads() throws {
+        #expect(currentTitles(try rows("")) == ["Dune"])
+    }
+
+    @Test func theEmptyBarWithNothingReadListsCommands() throws {
+        try library.finish(dune)
+        let found = try rows("")
+        #expect(currentTitles(found).isEmpty)
+        #expect(found.contains { if case .verb = $0 { true } else { false } })
+    }
+
+    /// Typing anything is today's behavior: "w" is already write, so books.
+    @Test func typingGivesTodaysRows() throws {
+        let found = try rows("w")
+        #expect(currentTitles(found).isEmpty)
+        guard case .book(let book)? = found.first else { Issue.record("expected a book, got \(found)"); return }
+        #expect(book.title == "Dune")
+    }
+
+    @Test func returnOnACurrentRowRemembers() {
+        let choice = CommandSuggestions.choice(for: CommandParser.parse(""), row: .current(dune))
+        #expect(choice == .run(.remember, dune, location: nil))
+    }
+
+    @Test func clearingTheFieldBringsTheListBack() throws {
+        _ = try rows("w")
+        #expect(CommandParser.parse("").isBlank)
+        #expect(currentTitles(try rows("")) == ["Dune"])
+    }
+
 }
 
 extension CommandChoice {
@@ -121,4 +169,5 @@ extension CommandChoice {
         if case .run(verb, _, _) = self { return true }
         return false
     }
+
 }
