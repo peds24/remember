@@ -131,4 +131,22 @@ final class MetronChecks: RememberUITestCase {
         print("M7 stats: \(stats)")
         XCTAssert(hasText("Read #1"), "the mark didn't survive")
     }
+
+    /// M11: scanning a comic finds the issue, and "Add #1" adds the series.
+    @MainActor func testM11ScanAComic() throws {
+        let image = FileManager.default.temporaryDirectory.appendingPathComponent("m11-\(UUID().uuidString).png")
+        try BarcodeImage.png(ean13: "0761941385846", addOn: "00111").write(to: image)
+        defer { try? FileManager.default.removeItem(at: image) }
+        app.terminate()
+        app.launchArguments = ["-uiStorePath", store.path, "-uiScanImage", image.path]
+        app.launch()
+        openWindow()
+        window.buttons["Scan a barcode"].click()
+        let sheet = window.sheets.firstMatch
+        let add = sheet.buttons["Add #1"]
+        XCTAssert(add.waitForExistence(timeout: 30), "no 'Add #1' on the card")
+        shot("M11: confirm card")
+        add.click()
+        XCTAssert(window.staticTexts["Write about #1 now?"].waitForExistence(timeout: 15), "no 'Write about #1 now?'")
+    }
 }

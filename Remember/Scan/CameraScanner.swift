@@ -69,8 +69,8 @@ final class CameraScanner {
         case .authorized:
             startCamera()
         case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { granted in
-                Task { @MainActor [weak self] in
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                Task { @MainActor in
                     if granted { self?.startCamera() } else { self?.status = .denied }
                 }
             }

@@ -7,26 +7,23 @@ import SwiftUI
 /// add screen. A comic shows the confirm card.
 struct ScanSheet: View {
     @Environment(Navigator.self) private var navigator
+    @Environment(\.services) private var services
     @State private var scanner = CameraScanner()
+    @State private var confirm: ComicConfirmModel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            content
-            HStack {
-                Text(scanner.hint ?? "Hold the barcode inside the box")
-                    .foregroundStyle(Color.rememberSecondaryText)
-                Spacer()
-                if scanner.cameras.count > 1 {
-                    Picker("Camera", selection: $scanner.selectedCameraID) {
-                        ForEach(scanner.cameras, id: \.uniqueID) { camera in
-                            Text(camera.localizedName).tag(Optional(camera.uniqueID))
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                Button("Cancel", role: .cancel) { navigator.closeScanner() }
-                    .keyboardShortcut(.cancelAction)
+            if let confirm {
+                ComicConfirmCard(model: confirm, add: { issue in
+                    navigator.closeScanner()
+                    navigator.add(issue: issue, query: confirm.query)
+                }, scanAgain: {
+                    self.confirm = nil
+                    scanner.rescan()
+                }, cancel: { navigator.closeScanner() })
+            } else {
+                content
+                bottomRow
             }
         }
         .padding(16)
@@ -35,10 +32,34 @@ struct ScanSheet: View {
         // Cancel, Esc, or the window closing: the camera always stops.
         .onDisappear { scanner.stop() }
         .onChange(of: scanner.status) { _, status in
-            if case .done(.isbn(let code)) = status {
+            switch status {
+            case .done(.isbn(let code)):
                 navigator.closeScanner()
                 navigator.select(.add(query: code))
+            case .done(.comic(let upc, let addOn)):
+                if let services { confirm = ComicConfirmModel(upc: upc, addOn: addOn, lookup: services.lookup) }
+            default:
+                break
             }
+        }
+    }
+
+    private var bottomRow: some View {
+        HStack {
+            Text(scanner.hint ?? "Hold the barcode inside the box")
+                .foregroundStyle(Color.rememberSecondaryText)
+            Spacer()
+            if scanner.cameras.count > 1 {
+                Picker("Camera", selection: $scanner.selectedCameraID) {
+                    ForEach(scanner.cameras, id: \.uniqueID) { camera in
+                        Text(camera.localizedName).tag(Optional(camera.uniqueID))
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            Button("Cancel", role: .cancel) { navigator.closeScanner() }
+                .keyboardShortcut(.cancelAction)
         }
     }
 
@@ -54,8 +75,6 @@ struct ScanSheet: View {
             }
         case .noCamera:
             message("No camera found") { EmptyView() }
-        case .done(.comic):
-            message("Looking up…") { EmptyView() }
         default:
             ZStack {
                 if let path = scanner.imagePath, let image = NSImage(contentsOfFile: path) {

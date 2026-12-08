@@ -52,4 +52,16 @@ final class ScanChecks: RememberUITestCase {
         scanSheet.buttons["Cancel"].click()
         XCTAssert(scanSheet.waitForNonExistence(timeout: 5), "Cancel didn't close the scanner")
     }
+
+    /// Under -uiTesting there's no Metron login, so the card shows what it
+    /// read and the no-login message. The found-issue card is MetronChecks'.
+    @MainActor func testComicWithNoLoginShowsTheProblem() throws {
+        try scan("0761941385846", addOn: "00111")
+        let addOn = scanSheet.textFields["addOnField"]
+        XCTAssert(addOn.waitForExistence(timeout: 15), "no confirm card")
+        XCTAssertEqual(addOn.value as? String, "00111")
+        XCTAssertEqual(scanSheet.textFields["upcField"].value as? String, "761941385846")
+        XCTAssert(scanSheet.staticTexts["Single issues need a Metron login"].waitForExistence(timeout: 10),
+                  "no login message")
+    }
 }
