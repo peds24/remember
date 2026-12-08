@@ -1,6 +1,6 @@
 # Adding from the main window, and scanning barcodes
 
-Status: draft, 2026-12-08. Builds on [v1-core](./v1-core.md#adding-a-book) and
+Status: built, 2026-12-08. Builds on [v1-core](./v1-core.md#adding-a-book) and
 [comics](./comics.md#adding-changes-to-v1-cores-adding-a-book). Mockups:
 [placement](./mockups/scan-and-add-placement.html) and
 [flow](./mockups/scan-and-add-flow.html).
