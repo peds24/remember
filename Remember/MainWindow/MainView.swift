@@ -66,7 +66,7 @@ struct MainView: View {
 
     @ViewBuilder private var detail: some View {
         switch navigator.selection {
-        case .none: EmptyStateView()
+        case .none: PickUpView()
         case .book(let id): BookOverviewView(id: id).id(id)
         case .entry(let id): EntryDetailView(id: id).id(id)
         case .add(let query): AddBookView(query: query).id(query)
@@ -74,13 +74,3 @@ struct MainView: View {
     }
 }
 
-private struct EmptyStateView: View {
-    var body: some View {
-        let shortcut = KeyboardShortcuts.getShortcut(for: .toggleCommandBar)?.description ?? "the shortcut"
-        Text("Press \(shortcut) and type add")
-            .font(.literata(size: 17))
-            .foregroundStyle(Color.rememberSecondaryText)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.rememberBackground)
-    }
-}

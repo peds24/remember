@@ -22,6 +22,7 @@ struct DebugCommands: Commands {
                         navigator.navigate(to: .book(book.id))
                     }
                 }
+                Button("Show Where You Left Off") { navigator.navigate(to: .none) }
                 Button("Write in Selected Book") {
                     if let book = navigator.selectedBook { navigator.newEntry(in: book) }
                 }
