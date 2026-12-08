@@ -45,9 +45,14 @@ public final class ComicConfirmModel {
             return
         }
         state = .lookingUp
+        // Each lookup gets its own number, so only the newest one's answer
+        // counts, whatever order they come back in.
+        generation += 1
         let asked = generation
         let found = await lookup.lookup(code)
-        guard asked == generation else { return }
+        // The card's view task is cancelled when the card redraws. A
+        // cancelled lookup's error isn't a Metron problem, so it's dropped.
+        guard asked == generation, !Task.isCancelled else { return }
         if let problem = found.metronProblem {
             state = .problem(problem.userMessage(forUPC: true))
         } else {

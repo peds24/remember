@@ -38,9 +38,9 @@ struct ComicConfirmCard: View {
                 }
             }
         }
-        .task {
+        // The first lookup is started by the scanner when it makes the card.
+        .onAppear {
             if model.addOn.isEmpty { addOnFocused = true }
-            await model.lookUp()
         }
     }
 

@@ -35,7 +35,13 @@ struct ScanSheet: View {
                 navigator.closeScanner()
                 navigator.addScanned(code)
             case .done(.comic(let upc, let addOn)):
-                if let services { confirm = ComicConfirmModel(upc: upc, addOn: addOn, lookup: services.lookup) }
+                if let services {
+                    let model = ComicConfirmModel(upc: upc, addOn: addOn, lookup: services.lookup)
+                    confirm = model
+                    // Not the card's view task: SwiftUI cancels that when the
+                    // card redraws, and the lookup would be lost.
+                    Task { await model.lookUp() }
+                }
             default:
                 break
             }

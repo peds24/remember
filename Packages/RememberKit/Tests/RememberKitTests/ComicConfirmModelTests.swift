@@ -74,4 +74,32 @@ import Testing
         await model.lookUp()
         #expect(model.state == .problem("Nothing found. Type the 5 digits printed above the small barcode on the right."))
     }
+
+    /// The card's lookup runs in a view task, which SwiftUI cancels when the
+    /// card redraws. A cancelled lookup isn't a Metron problem.
+    @Test func aCancelledLookupIsNotAProblem() async throws {
+        let (model, _) = model([
+            StubURL.metronUPC(Self.full): .delayed(.seconds(2), then: .fixture("metron-upc-absolute-batman-1.json")),
+            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
+        ])
+        let task = Task { await model.lookUp() }
+        try await Task.sleep(for: .milliseconds(100))
+        task.cancel()
+        await task.value
+        if case .problem(let message) = model.state { Issue.record("a cancel showed: \(message)") }
+    }
+
+    /// Two lookups for the same code: only the newest one's result counts.
+    @Test func anOlderLookupCantOverwriteANewerOne() async throws {
+        let (model, _) = model([
+            StubURL.metronUPC(Self.full): .delayed(.milliseconds(300), then: .fixture("metron-upc-absolute-batman-1.json")),
+            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
+        ])
+        let older = Task { await model.lookUp() }
+        try await Task.sleep(for: .milliseconds(50))
+        older.cancel()
+        await model.lookUp()
+        await older.value
+        guard case .one = model.state else { Issue.record("expected .one, got \(model.state)"); return }
+    }
 }
