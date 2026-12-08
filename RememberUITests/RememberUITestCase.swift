@@ -14,7 +14,7 @@ class RememberUITestCase: XCTestCase {
     }
 
     override func tearDownWithError() throws {
-        if app.state != .notRunning { app.terminate() }
+        if let app, app.state != .notRunning { app.terminate() }
     }
 
     var extraArguments: [String] { [] }
