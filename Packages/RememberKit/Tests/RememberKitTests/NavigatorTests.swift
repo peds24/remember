@@ -381,4 +381,13 @@ final class FakeHost: NavigatorHost {
         #expect(navigator.takePendingIssue(for: "") == nil)
         #expect(navigator.takePendingIssue(for: "76194138584600111") == nil)
     }
+
+    @Test func aScannedISBNIsRememberedForItsOwnSearch() {
+        navigator.addScanned("9780441007462")
+        #expect(navigator.selection == .add(query: "9780441007462"))
+        #expect(navigator.takeScanned(for: "9780441007462"))
+        #expect(!navigator.takeScanned(for: "9780441007462"))
+        navigator.addScanned("9780441007462")
+        #expect(!navigator.takeScanned(for: "dune"))
+    }
 }

@@ -30,7 +30,7 @@ final class CameraScanner {
     @ObservationIgnored private let sessionQueue = DispatchQueue(label: "Remember.scan.session")
     @ObservationIgnored private let frameQueue = DispatchQueue(label: "Remember.scan.frames")
     @ObservationIgnored private var steadiness = ScanSteadiness()
-    @ObservationIgnored private lazy var reader = FrameReader { [weak self] reading in
+    @ObservationIgnored private lazy var reader = FrameReader(readsBarcodes: readsBarcodes) { [weak self] reading in
         Task { @MainActor in self?.receive(reading) }
     }
     @ObservationIgnored private var imageTask: Task<Void, Never>?
@@ -39,10 +39,31 @@ final class CameraScanner {
     /// it and does nothing, so the camera never runs without the sheet.
     @ObservationIgnored private let gate = StopGate()
     let imagePath: String?
+    /// False for the cover photo: no barcode reading, just the latest frame.
+    let readsBarcodes: Bool
 
     /// `imagePath` reads that image instead of a camera (UI tests).
-    init(imagePath: String? = CameraScanner.launchImagePath) {
+    init(imagePath: String? = CameraScanner.launchImagePath, readsBarcodes: Bool = true) {
         self.imagePath = imagePath
+        self.readsBarcodes = readsBarcodes
+    }
+
+    /// "Take photo": the middle of the latest frame, cropped to a book's
+    /// shape (2:3), as JPEG. Not mirrored: the preview is, the photo isn't.
+    func takePhoto() -> Data? {
+        guard let frame = reader.latestFrame else { return nil }
+        let extent = frame.extent
+        var height = extent.height * 0.8
+        var width = height * 2 / 3
+        if width > extent.width * 0.9 {
+            width = extent.width * 0.9
+            height = width * 3 / 2
+        }
+        let crop = CGRect(x: extent.midX - width / 2, y: extent.midY - height / 2, width: width, height: height)
+        let options = [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.85]
+        return CIContext().jpegRepresentation(of: frame.cropped(to: crop),
+                                              colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                              options: options)
     }
 
     /// `-uiScanImage <path>`, in Debug builds only.
@@ -149,6 +170,9 @@ final class CameraScanner {
         let gate = gate
         sessionQueue.async {
             guard !gate.stopped else { return }
+            // Stopping first means switching cameras starts the session
+            // again, and the preview re-applies its mirroring on start.
+            if session.isRunning { session.stopRunning() }
             session.beginConfiguration()
             session.inputs.forEach(session.removeInput)
             session.outputs.forEach(session.removeOutput)
@@ -160,7 +184,7 @@ final class CameraScanner {
             output.setSampleBufferDelegate(reader, queue: frameQueue)
             if session.canAddOutput(output) { session.addOutput(output) }
             session.commitConfiguration()
-            if !session.isRunning { session.startRunning() }
+            session.startRunning()
         }
     }
 

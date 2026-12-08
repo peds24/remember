@@ -64,4 +64,26 @@ final class ScanChecks: RememberUITestCase {
         XCTAssert(scanSheet.staticTexts["Single issues need a Metron login"].waitForExistence(timeout: 10),
                   "no login message")
     }
+
+    /// Neuromancer (Ace, 2000) has no cover on Open Library's record for its
+    /// ISBN. After the scan adds it, a photo of the cover is offered, and the
+    /// "photo" (the drawn image, standing in for the camera) is saved.
+    /// Needs the network. If Google ever has this edition's cover, there's
+    /// nothing to offer and this check doesn't apply.
+    @MainActor func testScannedBookWithNoCoverOffersAPhoto() throws {
+        try scan("9780441007462")
+        let result = window.buttons.matching(NSPredicate(format: "label CONTAINS 'Neuromancer'")).firstMatch
+        XCTAssert(result.waitForExistence(timeout: 25), "no result for the scanned ISBN")
+        result.click()
+        if button("Add").waitForExistence(timeout: 5) { tap("Add") }
+        let photo = button("Take a photo of the cover")
+        XCTAssert(photo.waitForExistence(timeout: 15), "no photo offer")
+        photo.click()
+        let take = window.sheets.buttons["Take photo"]
+        XCTAssert(take.waitForExistence(timeout: 5), "no cover photo sheet")
+        sleep(1)
+        take.click()
+        XCTAssert(photo.waitForNonExistence(timeout: 5), "the photo offer stayed after taking one")
+        shot("Cover photo saved")
+    }
 }

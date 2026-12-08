@@ -47,14 +47,12 @@ public struct OpenLibraryClient: Sendable {
         guard let title = edition.title else { return [] }
 
         var authorKeys = (edition.authors ?? []).map(\.key)
-        var coverID = edition.covers?.first { $0 > 0 }
-        // The work fills in what the edition is missing. Some editions only
-        // have a placeholder cover (-1) while the work has real ones.
-        if authorKeys.isEmpty || coverID == nil, let workKey = edition.works?.first?.key,
-           let work = await work(workKey) {
-            if authorKeys.isEmpty { authorKeys = (work.authors ?? []).map(\.author.key) }
-            if coverID == nil { coverID = work.covers?.first { $0 > 0 } }
+        if authorKeys.isEmpty, let workKey = edition.works?.first?.key, let work = await work(workKey) {
+            authorKeys = (work.authors ?? []).map(\.author.key)
         }
+        // Only this edition's own cover. The work's covers are other
+        // editions', and I want the cover of the copy I own.
+        let coverID = edition.covers?.first { $0 > 0 }
         let names = await authorNames(Array(authorKeys.prefix(3)))
 
         return [BookCandidate(
@@ -141,7 +139,6 @@ public struct OpenLibraryClient: Sendable {
     private struct Work: Decodable {
         struct Entry: Decodable { let author: KeyRef }
         let authors: [Entry]?
-        let covers: [Int]?
     }
 
     private struct Author: Decodable {

@@ -1,5 +1,3 @@
-@preconcurrency import AVFoundation
-import AppKit
 import RememberKit
 import SwiftUI
 
@@ -35,7 +33,7 @@ struct ScanSheet: View {
             switch status {
             case .done(.isbn(let code)):
                 navigator.closeScanner()
-                navigator.select(.add(query: code))
+                navigator.addScanned(code)
             case .done(.comic(let upc, let addOn)):
                 if let services { confirm = ComicConfirmModel(upc: upc, addOn: addOn, lookup: services.lookup) }
             default:
@@ -63,56 +61,7 @@ struct ScanSheet: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        switch scanner.status {
-        case .denied:
-            message("Remember can't use the camera. You can allow it in Privacy & Security.") {
-                Button("Open Privacy & Security") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-            }
-        case .noCamera:
-            message("No camera found") { EmptyView() }
-        default:
-            ZStack {
-                if let path = scanner.imagePath, let image = NSImage(contentsOfFile: path) {
-                    Image(nsImage: image).resizable().scaledToFit()
-                } else {
-                    CameraPreview(session: scanner.session)
-                }
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(.white, lineWidth: 2)
-                    .frame(width: 260, height: 100)
-            }
-            .frame(height: 300)
-            .background(Color.black)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
+    private var content: some View {
+        CameraView(scanner: scanner, guide: CGSize(width: 260, height: 100))
     }
-
-    private func message(_ text: String, @ViewBuilder action: () -> some View) -> some View {
-        VStack(spacing: 12) {
-            Text(text).multilineTextAlignment(.center)
-            action()
-        }
-        .frame(maxWidth: .infinity, minHeight: 300)
-    }
-}
-
-/// The capture session's preview layer.
-private struct CameraPreview: NSViewRepresentable {
-    let session: AVCaptureSession
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        let layer = AVCaptureVideoPreviewLayer(session: session)
-        layer.videoGravity = .resizeAspectFill
-        view.layer = layer
-        view.wantsLayer = true
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {}
 }

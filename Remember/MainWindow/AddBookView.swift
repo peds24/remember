@@ -27,6 +27,7 @@ struct AddBookView: View {
             let flow = AddBookFlow(query: query, previous: navigator.previousSelection,
                                    lookup: services.lookup, library: services.library,
                                    refresher: services.refresher)
+            flow.fromScan = navigator.takeScanned(for: query)
             self.flow = flow
             if let issue = navigator.takePendingIssue(for: query) {
                 await flow.start(picking: issue)
@@ -70,6 +71,7 @@ private struct AddFlowContent: View {
     let search: (String) -> Void
     @Environment(\.openSettings) private var openSettings
     @State private var text = ""
+    @State private var takingPhoto = false
     @FocusState private var searchFocused: Bool
 
     /// The search box shows while searching and on the results. The later
@@ -142,7 +144,13 @@ private struct AddFlowContent: View {
                 HStack {
                     Button("Yes") { flow.answerWrite(true) }.keyboardShortcut(.defaultAction)
                     Button("Not now") { flow.answerWrite(false) }
+                    if flow.offersCoverPhoto {
+                        Button("Take a photo of the cover") { takingPhoto = true }
+                    }
                 }
+            }
+            .sheet(isPresented: $takingPhoto) {
+                CoverPhotoSheet { data in flow.setCover(data) }
             }
         case .askIssue(_, let issue):
             VStack(alignment: .leading, spacing: 10) {

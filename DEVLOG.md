@@ -501,3 +501,12 @@ My call. It sits next to my books, like Reminders' "Add List". ⌘N still works 
 **Still to check by hand:**
 - Scanning a real book and a real comic with the Mac's camera and with my iPhone, saying no to camera access once, and the camera light going off when I close the scanner.
 - The live Metron test of the card (M11).
+
+### 2026-12-08: My edition's cover, and a mirrored camera
+
+**What happened:**
+- Scanning Neuromancer (Ace, 2000) added it with no cover. Open Library's record for that ISBN has only a placeholder. Its general record has covers, but they're other editions', and I want mine. Design: `docs/design/edition-covers.md`.
+- Now the cover comes from Open Library's record for my ISBN, then Google Books for the same ISBN. If neither has one and I scanned the book, the "Write an entry now?" step offers "Take a photo of the cover", with a book-shaped box. It never uses another edition's cover.
+- The camera preview is mirrored, so moving the book left moves it left on screen. Only the preview: Vision and the saved photo get the real frame.
+- Fixed from the branch review: "Scan again" restarts the camera, only a camera I pick is remembered, the camera can't start after the scanner closes, and an empty add screen doesn't say "Nothing found." anymore.
+- A research agent compared comic databases. Plan: keep Metron, add the Grand Comics Database for looking up trades by ISBN, and do typo-tolerant search in the app. That gets its own design.

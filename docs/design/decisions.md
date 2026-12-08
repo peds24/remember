@@ -280,6 +280,15 @@ The Mac can read a comic's main barcode but not the small add-on next to it, and
 ### Add and Scan go at the bottom of the sidebar
 The main window gets "＋ Add" and a camera button at the bottom of the sidebar, like Reminders' "Add List". ＋ Add opens the add screen with a search box. I picked this over toolbar buttons, and over big buttons on the empty screen.
 
+### A book's cover is my edition's, or a photo of it
+I want the cover of the copy I own, not whichever edition Open Library shows first. So the cover comes from Open Library's record for my ISBN, then Google Books for that same ISBN. If neither has one, and I'm holding the book because I scanned it, Remember offers to take a photo of the cover. It never falls back to another edition's cover.
+
+### The camera preview is mirrored
+The scanner and the cover photo show the camera like a mirror, so when I move the book left it moves left on screen. That makes lining it up in the box easier. Only the preview is flipped. What gets read and saved isn't.
+
+### Comics: keep Metron, add GCD for ISBNs, better search in the app
+Metron stays for barcodes, issue lists, and covers. The Grand Comics Database comes in for looking up trades by ISBN, since Metron can't. No database does typo-tolerant search, so Remember will do that itself on top of looser searches. Design first.
+
 ---
 
 ## Still open

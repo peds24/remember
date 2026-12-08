@@ -459,4 +459,38 @@ import Testing
         await flow.start(picking: Self.issueOne)
         guard case .duplicate(.current, .issue) = flow.state else { Issue.record("expected .duplicate"); return }
     }
+
+    // MARK: A photo of my cover
+
+    private var noCoverISBNRoutes: [String: StubHTTPClient.Response] {
+        [StubURL.olEdition: .fixture("ol-edition-no-cover.json"),
+         StubURL.olWork: .fixture("ol-work-project-hail-mary.json"),
+         StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+         StubURL.gbISBN: .fixture("gb-empty.json")]
+    }
+
+    private func addedWithNoCover(fromScan: Bool) async -> (AddBookFlow, Book?) {
+        let (flow, _) = flow("9780593135204", noCoverISBNRoutes)
+        flow.fromScan = fromScan
+        await flow.start()
+        flow.pick(flow.results.books[0])
+        await flow.chooseUnit(.page, chapterCount: nil)
+        guard case .askWrite(let book) = flow.state else { Issue.record("expected .askWrite"); return (flow, nil) }
+        return (flow, book)
+    }
+
+    @Test func aScannedBookWithNoCoverOffersAPhoto() async throws {
+        let (flow, book) = await addedWithNoCover(fromScan: true)
+        let added = try #require(book)
+        #expect(flow.offersCoverPhoto)
+        flow.setCover(Data([0xFF, 0xD8, 0xFF]))
+        #expect(added.coverImage == Data([0xFF, 0xD8, 0xFF]))
+        #expect(!flow.offersCoverPhoto)
+        guard case .askWrite = flow.state else { Issue.record("expected .askWrite"); return }
+    }
+
+    @Test func aTypedBookDoesNotOfferAPhoto() async {
+        let (flow, _) = await addedWithNoCover(fromScan: false)
+        #expect(!flow.offersCoverPhoto)
+    }
 }

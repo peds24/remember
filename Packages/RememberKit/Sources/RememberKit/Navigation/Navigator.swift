@@ -189,6 +189,7 @@ public final class Navigator {
     /// ＋ Add and ⌘N: an empty add screen, after the exit guard.
     public func openAdd() {
         pendingIssue = nil
+        scannedQuery = nil
         requestExit(for: .command { [weak self] in self?.select(.add(query: "")) })
     }
 
@@ -196,6 +197,7 @@ public final class Navigator {
     /// over it. So a scan result never has to wait on "Where did you stop?".
     public func openScanner() {
         pendingIssue = nil
+        scannedQuery = nil
         // Back to false first, so a sheet that never appeared can't leave
         // this stuck at true with no change for the window to see.
         scannerOpen = false
@@ -214,6 +216,23 @@ public final class Navigator {
     public func add(issue: IssueCandidate, query: String) {
         pendingIssue = (issue, query)
         select(.add(query: query))
+    }
+
+    /// The ISBN the scanner just read, so that add screen knows the book is in
+    /// my hand.
+    private var scannedQuery: String?
+
+    /// The scanner read a book's ISBN: its add screen, marked as scanned.
+    public func addScanned(_ isbn: String) {
+        scannedQuery = isbn
+        select(.add(query: isbn))
+    }
+
+    /// Whether this search came from the scanner. Once, and only for the
+    /// same search.
+    public func takeScanned(for query: String) -> Bool {
+        defer { scannedQuery = nil }
+        return scannedQuery == query
     }
 
     /// The issue left by `add(issue:query:)`, once, and only for the same
