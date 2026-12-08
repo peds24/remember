@@ -1,0 +1,49 @@
+{
+ "count": 1,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 2867693,
+   "series": {
+    "id": 240536,
+    "name": "Batman: Gargoyle of Gotham: The Deluxe Edition"
+   },
+   "number": "[nn]",
+   "volume": "",
+   "descriptor": "",
+   "variant_name": "",
+   "title": "",
+   "publication_date": "2026",
+   "key_date": "2026-09-15",
+   "on_sale_date": "2026-09-15",
+   "price": "34.99 USD; 45.99 CAD",
+   "page_count": null,
+   "editing_credits": [
+    "Andrea Shea",
+    "Dustin Kitchens"
+   ],
+   "indicia_publisher": {
+    "id": 2,
+    "name": "DC Comics"
+   },
+   "brand_emblems": [
+    {
+     "id": 11624,
+     "name": "DC Black Label [DC Bullet]"
+    }
+   ],
+   "isbn": "978-1-79950-117-6",
+   "barcode": "978179950117653499",
+   "rating": "Ages 17+",
+   "indicia_frequency": "",
+   "notes": "Collects Batman: Gargoyle of Gotham (DC, 2023 series) #1-4.\r\n\r\nOn sale date through booksellers was 09/15/2026, one day earlier than available through comics retailers.",
+   "variant_of": null,
+   "keywords": [],
+   "created": "2026-09-14T03:14:02Z",
+   "modified": "2026-09-15T21:00:02Z",
+   "cover_url": ""
+  }
+ ],
+ "_note": "Recorded 2026-12-08 from GET https://www.comics.org/api/v2/issues/?isbn=978-1-79950-117-6&format=json with no login. GCD data is CC BY-SA 4.0."
+}

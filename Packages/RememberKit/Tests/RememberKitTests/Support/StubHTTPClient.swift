@@ -79,4 +79,10 @@ enum StubURL {
     static func metronSeriesSearch(_ name: String) -> String { "\(metronBase)/series/?name=\(name)" }
     static func metronSeries(_ id: Int) -> String { "\(metronBase)/series/\(id)/" }
     static func metronIssueList(_ id: Int) -> String { "\(metronBase)/series/\(id)/issue_list/" }
+
+    static func gcdISBN(_ hyphenated: String) -> String {
+        "https://www.comics.org/api/v2/issues/?isbn=\(hyphenated)&format=json"
+    }
+    static let gargoyleOfficial = gcdISBN("978-1-7995-0117-6")
+    static let gargoyleLonger = gcdISBN("978-1-79950-117-6")
 }
