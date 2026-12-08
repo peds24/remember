@@ -100,7 +100,9 @@ add-on bars.
     for what's in the box, the same as `add <text>` in the bar: a title, an
     ISBN, or a UPC. Editing the box doesn't search on every keystroke (my call:
     it keeps Open Library and Metron requests down, and matches the bar).
-*   An empty add screen shows only the box and "Add by hand".
+*   ~~An empty add screen shows only the box and "Add by hand".~~ Changed
+    2026-12-08: an empty add screen shows only the box. See "Add by hand is
+    the fallback" in `decisions.md`.
 
 ### 2. 📷 Scan
 

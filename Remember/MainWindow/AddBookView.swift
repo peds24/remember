@@ -183,6 +183,35 @@ private struct ResultsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if !flow.results.isEmpty {
+                results
+                // Below the box, so it doesn't read as the next step for a
+                // result. It's for when my book isn't in the list.
+                Button("Not in the list? Add it by hand") { flow.openManualForm() }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.accentColor)
+                    .font(.footnote)
+                    .accessibilityIdentifier("addByHand")
+            } else if let note = flow.metronNote {
+                Text(note).font(.footnote).foregroundStyle(Color.rememberSecondaryText)
+            }
+            // An empty add screen (＋ Add, ⌘N) hasn't searched for anything,
+            // so there's nothing to fall back from yet.
+            // A lookup error shows its own message above; adding by hand is
+            // still the way out.
+            if flow.results.isEmpty, !flow.query.isEmpty {
+                if flow.error == nil {
+                    Text("Nothing found.").foregroundStyle(Color.rememberSecondaryText)
+                }
+                Button("Add by hand") { flow.openManualForm() }
+                    .accessibilityIdentifier("addByHand")
+            }
+        }
+    }
+
+    /// The search results, in their own box.
+    private var results: some View {
+        VStack(alignment: .leading, spacing: 14) {
             if !flow.results.issues.isEmpty {
                 section("Issues") {
                     ForEach(flow.results.issues, id: \.metronID) { issue in
@@ -241,12 +270,13 @@ private struct ResultsList: View {
                     }
                 }
             }
-            // An empty add screen (＋ Add, ⌘N) hasn't searched for anything.
-            if flow.results.isEmpty, flow.error == nil, !flow.query.isEmpty {
-                Text("Nothing found.").foregroundStyle(Color.rememberSecondaryText)
-            }
-            Button("Add by hand") { flow.openManualForm() }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.rememberSidebar, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.rememberTab, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("searchResults")
     }
 
     private func section(_ title: String, @ViewBuilder _ rows: () -> some View) -> some View {

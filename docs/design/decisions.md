@@ -283,6 +283,9 @@ The main window gets "＋ Add" and a camera button at the bottom of the sidebar,
 ### A book's cover is my edition's, or a photo of it
 I want the cover of the copy I own, not whichever edition Open Library shows first. So the cover comes from Open Library's record for my ISBN, then Google Books for that same ISBN. If neither has one, and I'm holding the book because I scanned it, Remember offers to take a photo of the cover. It never falls back to another edition's cover.
 
+### Add by hand is the fallback, not the next step
+On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
+
 ### The camera preview is mirrored
 The scanner and the cover photo show the camera like a mirror, so when I move the book left it moves left on screen. That makes lining it up in the box easier. Only the preview is flipped. What gets read and saved isn't.
 

@@ -34,6 +34,36 @@ final class AddChecks: RememberUITestCase {
         XCTAssert(searchField.waitForExistence(timeout: 25))
         XCTAssertEqual(searchField.value as? String, "dune")
     }
+
+    // MARK: Add by hand is the fallback
+
+    @MainActor var addByHand: XCUIElement { window.buttons["addByHand"] }
+
+    @MainActor func testResultsOfferAddByHandOnlyAsANote() {
+        openWindow()
+        bar("add project hail mary")
+        let result = window.buttons.matching(NSPredicate(format: "label CONTAINS 'Project Hail Mary'")).firstMatch
+        XCTAssert(result.waitForExistence(timeout: 25), "no results")
+        XCTAssert(window.groups["searchResults"].exists || window.otherElements["searchResults"].exists,
+                  "the results aren't in their own box")
+        XCTAssert(addByHand.exists)
+        XCTAssertEqual(addByHand.label, "Not in the list? Add it by hand")
+        shot("Results box")
+    }
+
+    @MainActor func testNothingFoundOffersAddByHand() {
+        openWindow()
+        bar("add zzqx vvkj pplm")
+        XCTAssert(hasText("Nothing found", timeout: 25))
+        XCTAssertEqual(addByHand.label, "Add by hand")
+    }
+
+    @MainActor func testAnEmptySearchHasNoAddByHand() {
+        openWindow()
+        window.buttons["sidebarAdd"].click()
+        XCTAssert(searchField.waitForExistence(timeout: 5))
+        XCTAssertFalse(addByHand.exists, "Add by hand shows before any search")
+    }
 }
 
 extension XCUIElement {

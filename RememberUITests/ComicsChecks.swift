@@ -18,7 +18,7 @@ final class ComicsChecks: RememberUITestCase {
     @MainActor func addManualSeries(_ name: String) {
         openWindow()
         bar("add \(name)")
-        tap("Add by hand", timeout: 25)
+        addByHand(timeout: 25)
         let series = window.radioButtons["Series"]
         XCTAssert(series.waitForExistence(timeout: 5))
         series.click()
@@ -124,7 +124,7 @@ final class ComicsChecks: RememberUITestCase {
         }
         XCTAssert(tabs.firstMatch.waitForNonExistence(timeout: 5))
         bar("add saga")
-        tap("Add by hand", timeout: 25)
+        addByHand(timeout: 25)
         window.radioButtons["Series"].click()
         let field = window.textFields["titleField"]
         field.click()

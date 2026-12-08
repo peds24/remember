@@ -140,6 +140,13 @@ class RememberUITestCase: XCTestCase {
         add(attachment)
     }
 
+    /// "Add by hand" (no results) or "Not in the list? Add it by hand".
+    @MainActor func addByHand(timeout: TimeInterval) {
+        let button = window.buttons["addByHand"]
+        XCTAssert(button.waitForExistence(timeout: timeout), "no Add by hand")
+        button.click()
+    }
+
     @MainActor func addSampleBook() {
         debug("Add Sample Book")
     }
