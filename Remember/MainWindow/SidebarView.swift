@@ -7,6 +7,7 @@ import SwiftUI
 struct SidebarView: View {
     @Query private var books: [Book]
     @State private var finishedOpen = false
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
         List {
@@ -20,6 +21,20 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .background(Color.rememberSidebar)
+        // Like Reminders' "Add List": always at the bottom of the sidebar.
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: 12) {
+                Button { navigator.openAdd() } label: { Label("Add", systemImage: "plus") }
+                    .accessibilityIdentifier("sidebarAdd")
+                Button { navigator.openScanner() } label: { Image(systemName: "camera") }
+                    .accessibilityLabel("Scan a barcode")
+                    .help("Scan a barcode")
+                Spacer()
+            }
+            .buttonStyle(.borderless)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        }
     }
 }
 

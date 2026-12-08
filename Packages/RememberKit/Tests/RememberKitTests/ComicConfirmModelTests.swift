@@ -1,0 +1,64 @@
+import Foundation
+import Testing
+@testable import RememberKit
+
+@MainActor
+@Suite struct ComicConfirmModelTests {
+    static let upc = "761941387413"
+    static let addOn = "01411"
+    static let full = upc + addOn
+
+    private func model(_ routes: [String: StubHTTPClient.Response], addOn: String? = ComicConfirmModelTests.addOn,
+                       credentials: InMemoryCredentialStore = AddBookFlowTests.login) -> (ComicConfirmModel, StubHTTPClient) {
+        let stub = StubHTTPClient(routes)
+        let lookup = LookupService(openLibrary: OpenLibraryClient(http: stub),
+                                   googleBooks: GoogleBooksClient(http: stub),
+                                   metron: MetronClient(http: stub, credentials: credentials),
+                                   http: stub)
+        return (ComicConfirmModel(upc: Self.upc, addOn: addOn, lookup: lookup), stub)
+    }
+
+    private var oneIssue: [String: StubHTTPClient.Response] {
+        [StubURL.metronUPC(Self.full): .fixture("metron-upc-absolute-batman-1.json"),
+         StubURL.metronIssue(152001): .fixture("metron-issue-152001.json")]
+    }
+
+    @Test func aFullCodeFindsOneIssue() async {
+        let (model, _) = model(oneIssue)
+        await model.lookUp()
+        guard case .one(let issue) = model.state else { Issue.record("expected .one, got \(model.state)"); return }
+        #expect(issue.label == "1")
+        #expect(model.query == Self.full)
+    }
+
+    @Test func noAddOnWaits() async {
+        let (model, stub) = model(oneIssue, addOn: nil)
+        await model.lookUp()
+        #expect(model.state == .needsAddOn)
+        #expect(await stub.calls.isEmpty)
+    }
+
+    @Test func severalResultsAreListed() async {
+        let (model, _) = model([
+            StubURL.metronUPC(Self.full): .fixture("metron-upc-12-digit.json"),
+            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
+            StubURL.metronIssue(152099): .fixture("metron-issue-152099.json"),
+        ])
+        await model.lookUp()
+        guard case .several(let issues) = model.state else { Issue.record("expected .several, got \(model.state)"); return }
+        #expect(issues.count == 2)
+    }
+
+    @Test func noLoginIsAProblem() async {
+        let (model, _) = model(oneIssue, credentials: InMemoryCredentialStore())
+        await model.lookUp()
+        #expect(model.state == .problem(LookupError.missingLogin.userMessage(forUPC: true)))
+    }
+
+    @Test func editingTheAddOnClearsTheMatch() async {
+        let (model, _) = model(oneIssue)
+        await model.lookUp()
+        model.addOn = "0141"
+        #expect(model.state == .needsAddOn)
+    }
+}

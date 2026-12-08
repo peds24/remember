@@ -195,4 +195,47 @@ import Testing
         #expect(await lookup.seriesDetail(id: 7700)?.publisher == "DC Comics")
         #expect(await lookup.issueList(seriesID: "not-a-number") == nil)
     }
+
+    // MARK: My edition's cover
+
+    private var noCoverEdition: [String: StubHTTPClient.Response] {
+        [StubURL.olEdition: .fixture("ol-edition-no-cover.json"),
+         StubURL.olWork: .fixture("ol-work-project-hail-mary.json"),
+         StubURL.olAuthor: .fixture("ol-author-andy-weir.json")]
+    }
+
+    @Test func anEditionWithNoCoverTakesGooglesCoverForTheSameISBN() async throws {
+        var routes = noCoverEdition
+        routes[StubURL.gbISBN] = .fixture("gb-isbn-9780593135204.json")
+        let result = await service(StubHTTPClient(routes)).lookup("9780593135204")
+        let book = try #require(result.books.first)
+        #expect(result.books.count == 1)
+        #expect(book.source == .openLibrary)
+        #expect(book.pageCount == 496)
+        #expect(book.coverURL?.absoluteString.hasPrefix("https://books.google.com/books/content?id=xhbbEAAAQBAJ") == true)
+    }
+
+    @Test func noCoverAnywhereLeavesItBlank() async throws {
+        var routes = noCoverEdition
+        routes[StubURL.gbISBN] = .fixture("gb-empty.json")
+        let book = try #require(await service(StubHTTPClient(routes)).lookup("9780593135204").books.first)
+        #expect(book.coverURL == nil)
+    }
+
+    @Test func aGoogleErrorKeepsTheBookWithNoCover() async throws {
+        var routes = noCoverEdition
+        routes[StubURL.gbISBN] = .error(.network)
+        let book = try #require(await service(StubHTTPClient(routes)).lookup("9780593135204").books.first)
+        #expect(book.source == .openLibrary)
+        #expect(book.coverURL == nil)
+    }
+
+    @Test func anEditionCoverSkipsGoogle() async {
+        let stub = StubHTTPClient([
+            StubURL.olEdition: .fixture("ol-edition-9780593135204.json"),
+            StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+        ])
+        _ = await service(stub).lookup("9780593135204")
+        #expect(await stub.calls.allSatisfy { $0.host != "www.googleapis.com" })
+    }
 }

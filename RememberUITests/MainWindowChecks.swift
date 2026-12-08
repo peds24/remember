@@ -6,7 +6,7 @@ final class MainWindowChecks: RememberUITestCase {
     @MainActor func testCheck03AddByHand() {
         openWindow()
         debug("Add Book…")
-        tap("Add by hand", timeout: 20)
+        addByHand(timeout: 20)
         let title = window.textFields["titleField"]
         XCTAssert(title.waitForExistence(timeout: 5))
         title.click()

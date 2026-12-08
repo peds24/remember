@@ -21,6 +21,8 @@ targets:
       properties:
         LSApplicationCategoryType: public.app-category.productivity
         CFBundleDisplayName: Remember
+        NSCameraUsageDescription: Remember uses the camera to read barcodes on books and comics.
+        NSCameraUseContinuityCameraDeviceType: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peds24.remember

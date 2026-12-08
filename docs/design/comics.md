@@ -100,7 +100,9 @@ now, with the series as the tab.
     what I bought, or what I want to read. That's Longbox's job, and
     decisions.md already rules it out ("It only tracks what I'm reading right
     now").
-*   **No camera scanning on the Mac.** Barcodes are typed in v1.
+*   ~~**No camera scanning on the Mac.** Barcodes are typed in v1.~~ Changed
+    2026-12-08: the camera scans barcodes now. See
+    [scan-and-add.md](./scan-and-add.md).
 *   **No release calendar, pull list, or new-issue alerts.**
 *   **No reading orders across series**, like a crossover event that jumps
     between titles. Each series is its own tab.

@@ -421,4 +421,76 @@ import Testing
         flow.cancel()
         #expect(flow.state.destination == ended)
     }
+
+    // MARK: Empty, and from a picked issue
+
+    static let issueOne = IssueCandidate(
+        metronID: 152001, label: "1",
+        series: SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024,
+                                publisher: nil, issueCount: nil),
+        coverURL: URL(string: coverURL), writers: "Scott Snyder", coverDay: nil, storeDay: nil)
+
+    private var pickedIssueRoutes: [String: StubHTTPClient.Response] {
+        upcRoutes.filter { $0.key != StubURL.metronUPC(Self.upc) }
+    }
+
+    @Test func anEmptyQueryLooksNothingUp() async {
+        let (flow, stub) = flow("", [:])
+        await flow.start()
+        guard case .results = flow.state else { Issue.record("expected .results"); return }
+        #expect(flow.results.isEmpty)
+        #expect(await stub.calls.isEmpty)
+    }
+
+    @Test func startingFromAPickedIssueSavesTheSeries() async throws {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        // The series' issue list refresh would outlive the test's store.
+        await flow.refreshTask?.value
+        guard case .askIssue(_, let issue) = flow.state else { Issue.record("expected .askIssue"); return }
+        #expect(issue.label == "1")
+    }
+
+    @Test func startingFromAPickedIssueChecksForDuplicates() async throws {
+        _ = try library.addSeries(
+            SeriesCandidate(metronID: 7700, name: "Absolute Batman", startYear: 2024, publisher: nil, issueCount: nil),
+            writers: "", issues: nil, cover: nil)
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        guard case .duplicate(.current, .issue) = flow.state else { Issue.record("expected .duplicate"); return }
+    }
+
+    // MARK: A photo of my cover
+
+    private var noCoverISBNRoutes: [String: StubHTTPClient.Response] {
+        [StubURL.olEdition: .fixture("ol-edition-no-cover.json"),
+         StubURL.olWork: .fixture("ol-work-project-hail-mary.json"),
+         StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+         StubURL.gbISBN: .fixture("gb-empty.json")]
+    }
+
+    private func addedWithNoCover(fromScan: Bool) async -> (AddBookFlow, Book?) {
+        let (flow, _) = flow("9780593135204", noCoverISBNRoutes)
+        flow.fromScan = fromScan
+        await flow.start()
+        flow.pick(flow.results.books[0])
+        await flow.chooseUnit(.page, chapterCount: nil)
+        guard case .askWrite(let book) = flow.state else { Issue.record("expected .askWrite"); return (flow, nil) }
+        return (flow, book)
+    }
+
+    @Test func aScannedBookWithNoCoverOffersAPhoto() async throws {
+        let (flow, book) = await addedWithNoCover(fromScan: true)
+        let added = try #require(book)
+        #expect(flow.offersCoverPhoto)
+        flow.setCover(Data([0xFF, 0xD8, 0xFF]))
+        #expect(added.coverImage == Data([0xFF, 0xD8, 0xFF]))
+        #expect(!flow.offersCoverPhoto)
+        guard case .askWrite = flow.state else { Issue.record("expected .askWrite"); return }
+    }
+
+    @Test func aTypedBookDoesNotOfferAPhoto() async {
+        let (flow, _) = await addedWithNoCover(fromScan: false)
+        #expect(!flow.offersCoverPhoto)
+    }
 }

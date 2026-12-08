@@ -15,6 +15,16 @@ struct RememberApp: App {
             }
         }
         .defaultLaunchBehavior(.suppressed)
+        .commands {
+            CommandGroup(after: .newItem) {
+                Button("Add Book…") {
+                    guard let services = appDelegate.services else { return }
+                    services.showMainWindow()
+                    services.navigator.openAdd()
+                }
+                .keyboardShortcut("n")
+            }
+        }
         #if DEBUG
         .commands { DebugCommands(services: appDelegate.services) }
         #endif

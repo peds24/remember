@@ -479,3 +479,34 @@ The point of these checks is the real thing: my real login, the real keychain pr
 
 **Still to check by hand:**
 - 17's other half: turn on "Open at login", log out and back in. Neither window should show, the hotkey should work, and the log should say `launchedAtLogin = true`.
+
+### 2026-12-08: Adding from the window, and scanning barcodes
+
+**What happened:**
+- Designed it first (`docs/design/scan-and-add.md`, mockups in `docs/design/mockups/`), then built it from `docs/design/scan-and-add-plan.md`.
+- The sidebar has "＋ Add" and a camera button at the bottom. ＋ Add and ⌘N open the add screen with a search box, which also shows when I come from the bar.
+- The camera opens over the window. A book's ISBN goes straight to the add screen. A comic shows a card with the digits it read and what Metron found, and I confirm before anything's added. Other barcodes get "That's not a book or comic barcode".
+- Apple's barcode reader can't read a comic's add-on bars, so the app reads the 5 digits printed above them as text. A quick test with drawn barcodes showed Vision's box stops at the main bars, so "the 5 digits right of the barcode" works.
+- New kit pieces: `ScanReading` (what a frame shows), `ScanSteadiness` (when it counts), and `ComicConfirmModel` (the card). All unit tested. The camera code stays in the app.
+- UI tests draw their own barcodes and pass them with `-uiScanImage`, since a test can't use the camera.
+
+**Design Decisions:**
+
+*Why read the printed add-on instead of picking from a list?*
+One scan should get the exact issue. Reading text can be wrong, so the card shows what it read and I confirm.
+
+*Why the sidebar and not the toolbar?*
+My call. It sits next to my books, like Reminders' "Add List". ⌘N still works with the sidebar hidden.
+
+**Still to check by hand:**
+- Scanning a real book and a real comic with the Mac's camera and with my iPhone, saying no to camera access once, and the camera light going off when I close the scanner.
+- The live Metron test of the card (M11).
+
+### 2026-12-08: My edition's cover, and a mirrored camera
+
+**What happened:**
+- Scanning Neuromancer (Ace, 2000) added it with no cover. Open Library's record for that ISBN has only a placeholder. Its general record has covers, but they're other editions', and I want mine. Design: `docs/design/edition-covers.md`.
+- Now the cover comes from Open Library's record for my ISBN, then Google Books for the same ISBN. If neither has one and I scanned the book, the "Write an entry now?" step offers "Take a photo of the cover", with a book-shaped box. It never uses another edition's cover.
+- The camera preview is mirrored, so moving the book left moves it left on screen. Only the preview: Vision and the saved photo get the real frame.
+- Fixed from the branch review: "Scan again" restarts the camera, only a camera I pick is remembered, the camera can't start after the scanner closes, and an empty add screen doesn't say "Nothing found." anymore.
+- A research agent compared comic databases. Plan: keep Metron, add the Grand Comics Database for looking up trades by ISBN, and do typo-tolerant search in the app. That gets its own design.

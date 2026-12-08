@@ -111,7 +111,18 @@ public final class LookupService: Sendable {
             if let isbn { try await openLibrary.lookup(isbn13: isbn) }
             else { try await openLibrary.search(title: title) }
         }
-        if let books = fromOpenLibrary, !books.isEmpty { return Array(books.prefix(10)) }
+        if var books = fromOpenLibrary, !books.isEmpty {
+            // Open Library's record for my ISBN may have no cover. Google
+            // Books may have one for the same ISBN, so that edition's cover.
+            if let isbn, books[0].coverURL == nil, !Task.isCancelled {
+                let googleBooks = self.googleBooks
+                let fromGoogle = try? await withDeadline(providerDeadline) {
+                    try await googleBooks.lookup(isbn13: isbn)
+                }
+                books[0].coverURL = fromGoogle?.first?.coverURL
+            }
+            return Array(books.prefix(10))
+        }
 
         // A cancelled lookup was replaced by a newer one. Don't spend a
         // Google request on it.

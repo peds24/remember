@@ -63,6 +63,9 @@ public final class AddBookFlow {
     public private(set) var wroteIssue = false
     /// The issue-list refresh started after saving a series.
     public private(set) var refreshTask: Task<Void, Never>?
+    /// True when this add came from the scanner, so the book is in my hand
+    /// and a photo of its cover can be offered.
+    public var fromScan = false
 
     public init(query: String, previous: Destination, lookup: LookupService, library: Library,
                 refresher: IssueListRefresher) {
@@ -78,6 +81,11 @@ public final class AddBookFlow {
     /// Runs the lookup. A cancel while it runs wins, and the results are
     /// dropped.
     public func start() async {
+        // ＋ Add opens an empty add screen: nothing to look up yet.
+        guard !query.isEmpty else {
+            state = .results
+            return
+        }
         state = .searching
         error = nil
         metronNote = nil
@@ -98,6 +106,17 @@ public final class AddBookFlow {
             metronNote = problem.userMessage(forUPC: false)
         }
         state = .results
+    }
+
+    /// Starts from an issue the scanner's confirm card already found, so it
+    /// isn't looked up again. It goes through the same duplicate check and
+    /// saving as picking it from the results.
+    public func start(picking issue: IssueCandidate) async {
+        results = LookupResults(issues: [issue])
+        error = nil
+        metronNote = nil
+        state = .results
+        await pick(issue: issue)
     }
 
     // MARK: Picking
@@ -227,6 +246,19 @@ public final class AddBookFlow {
     }
 
     /// "Write an entry now?"
+    /// "Take a photo of the cover": offered on the "Write an entry now?" step
+    /// for a scanned book that got no cover from Open Library or Google.
+    public var offersCoverPhoto: Bool {
+        guard fromScan, case .askWrite(let book) = state else { return false }
+        return book.coverImage == nil
+    }
+
+    /// Saves the photo as the cover and stays on "Write an entry now?".
+    public func setCover(_ data: Data) {
+        guard case .askWrite(let book) = state else { return }
+        attempt { try library.setCoverIfMissing(data, on: book) }
+    }
+
     public func answerWrite(_ yes: Bool) {
         guard case .askWrite(let book) = state else { return }
         guard yes else {

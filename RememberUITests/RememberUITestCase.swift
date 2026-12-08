@@ -24,8 +24,10 @@ class RememberUITestCase: XCTestCase {
     @MainActor var sheet: XCUIElement { window.sheets.firstMatch }
 
     @MainActor func debug(_ item: String) {
-        app.menuBars.menuBarItems["Debug"].click()
-        app.menuItems[item].click()
+        let menu = app.menuBars.menuBarItems["Debug"]
+        menu.click()
+        // Scoped to the Debug menu: File has its own "Add Book…".
+        menu.menuItems[item].click()
     }
 
     /// Types a command in the bar and presses Return.
@@ -98,8 +100,10 @@ class RememberUITestCase: XCTestCase {
         window.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
+    /// A button by its label, leaving out the sidebar's "Add", which every
+    /// screen shows.
     @MainActor func button(_ label: String) -> XCUIElement {
-        window.buttons[label].firstMatch
+        window.buttons.matching(NSPredicate(format: "label == %@ AND identifier != 'sidebarAdd'", label)).firstMatch
     }
 
     @MainActor func tap(_ label: String, timeout: TimeInterval = 5) {
@@ -134,6 +138,13 @@ class RememberUITestCase: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    /// "Add by hand" (no results) or "Not in the list? Add it by hand".
+    @MainActor func addByHand(timeout: TimeInterval) {
+        let button = window.buttons["addByHand"]
+        XCTAssert(button.waitForExistence(timeout: timeout), "no Add by hand")
+        button.click()
     }
 
     @MainActor func addSampleBook() {

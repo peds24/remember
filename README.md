@@ -24,6 +24,7 @@ It only tracks what you're reading right now. No backlog, no shelves, no social 
   - `remember <book>` shows your latest entry, and you can flip back through older ones
   - `finish <book>` marks it done and opens a review with a rating out of 5
   - `mark <book> <page>` logs where you stopped without writing anything
+- **Add from the window too.** "＋ Add" at the bottom of the sidebar (or ⌘N) opens a search. The camera button next to it reads a book's or a comic's barcode, so if I'm holding it I don't have to type anything.
 - **Writing that stays out of the way.** Notes are plain markdown, set in Literata. New entries show faded prompts that disappear when you start writing. Formatting as you type, with the symbols hidden like Bear or Ulysses, comes with the editor work.
 - **Book stats instead of word counts.** Progress, pages or chapters left, when you started, and a rough reading time, all worked out from where you say you stopped.
 - **Light and dark themes.**
@@ -33,7 +34,7 @@ It only tracks what you're reading right now. No backlog, no shelves, no social 
 
 I read a lot of comics, so they get their own handling.
 
-- **Single issues** come in by barcode through [Metron](https://metron.cloud). Metron needs a free account.
+- **Single issues** come in by barcode through [Metron](https://metron.cloud), typed or scanned with the camera. Metron needs a free account. A scan reads the small add-on code too, and I confirm the issue before it's added.
 - **Collected editions** (trades, omnibuses) are just books, found by ISBN like anything else.
 - **Series** get one tab for the whole run. I log each issue I read, and Remember tells me when the next one is out.
 - **Marks** are for when I read without writing anything: `mark absolute batman #15` and it's logged.

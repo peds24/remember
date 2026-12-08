@@ -1,0 +1,89 @@
+<style>
+  .cards.wide { grid-template-columns: 1fr !important; max-width: 980px; margin: 0 auto; }
+  .win .body { height:300px; }
+  .side { width:200px !important; }
+  .win { background:#fff; border:1px solid #d1d1d6; border-radius:10px; overflow:hidden; font:13px -apple-system,system-ui,sans-serif; color:#1d1d1f; }
+  .bar { height:34px; display:flex; align-items:center; gap:6px; padding:0 10px; border-bottom:1px solid #e5e5ea; background:#f5f5f7; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#d1d1d6; }
+  .tabs { display:flex; gap:4px; margin-left:110px; }
+  .tab { background:#ececee; border-radius:6px 6px 0 0; padding:4px 10px; font-size:11px; }
+  .tab.sel { background:#fff; }
+  .tb { margin-left:auto; display:flex; gap:6px; }
+  .ic { width:26px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#2f6feb; font-size:14px; }
+  .ic.hl { background:#2f6feb22; outline:2px solid #2f6feb; }
+  .body { display:flex; height:230px; }
+  .side { width:150px; background:#f5f5f7; padding:10px; font-size:12px; border-right:1px solid #e5e5ea; display:flex; flex-direction:column; }
+  .side .h { color:#6e6e73; font-size:10px; font-weight:600; margin:6px 0 4px; }
+  .main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#6e6e73; }
+  .big { display:flex; gap:12px; }
+  .bigbtn { width:200px; border:1px solid #d1d1d6; border-radius:10px; padding:14px 8px; text-align:center; color:#1d1d1f; }
+  .bigbtn.hl { outline:2px solid #2f6feb; }
+  .bigbtn b { display:block; font-size:22px; color:#2f6feb; margin-bottom:4px; }
+  .sadd { margin-top:auto; display:flex; gap:6px; }
+  .sadd span { border:1px solid #d1d1d6; border-radius:6px; padding:3px 8px; color:#2f6feb; }
+  .sadd.hl span { outline:2px solid #2f6feb; }
+  .note { font-size:11px; color:#6e6e73; }
+</style>
+
+<h2>Where do Add and Scan live in the main window?</h2>
+<p class="subtitle">Blue outline = the new parts. All three open the same add screen; the camera opens the scanner.</p>
+
+<div class="cards wide">
+  <div class="card" data-choice="toolbar" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="win">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="tabs"><span class="tab sel">Dune</span><span class="tab">Absolute Batman</span></div>
+          <div class="tb"><span class="ic hl">＋</span><span class="ic hl">📷</span></div></div>
+        <div class="body">
+          <div class="side"><div class="h">READING</div>Dune<br>Absolute Batman<div class="h">FINISHED</div></div>
+          <div class="main">(whatever you have open)</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Toolbar, top right</h3>
+      <p>＋ and 📷 always there, on every screen. ⌘N could map to ＋. Small, out of the way, like Mail's compose.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="empty-plus-toolbar" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="win">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="tb"><span class="ic hl">＋</span><span class="ic hl">📷</span></div></div>
+        <div class="body">
+          <div class="side"><div class="h">READING</div>Dune<div class="h">FINISHED</div></div>
+          <div class="main">
+            <div class="big"><div class="bigbtn hl"><b>⌕</b>Search a title or ISBN</div><div class="bigbtn hl"><b>📷</b>Scan a barcode</div></div>
+            <div class="note">or press ⌃⌥R from anywhere</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Toolbar + big buttons on the empty screen</h3>
+      <p>Same toolbar as A. The screen you see with nothing open (the "dash") also gets two big Search / Scan buttons in place of today's "Press ⌃⌥R" line.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="sidebar" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="win">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="tabs"><span class="tab sel">Dune</span></div></div>
+        <div class="body">
+          <div class="side"><div class="h">READING</div>Dune<br>Absolute Batman<div class="h">FINISHED</div>
+            <div class="sadd hl"><span>＋ Add</span><span>📷</span></div></div>
+          <div class="main">(whatever you have open)</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Bottom of the sidebar</h3>
+      <p>Like Reminders' "Add List". Sits next to your list of books, but hides when you collapse the sidebar.</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:18px">My pick is B: the toolbar is always reachable, and the empty screen is where you land when you open the window to do something, so it should offer the two things you'd do.</p>

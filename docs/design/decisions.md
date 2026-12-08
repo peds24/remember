@@ -269,6 +269,29 @@ Debug builds save to `Remember-Debug.store`, next to the real `Remember.store`. 
 ### Commands look different from titles in the bar
 Once the first word in the command bar is a command (`add`, `write`, and so on, or a short form like `w`), it turns the accent color in the plain system font. The title I type after it stays in Literata. That way `add project hail mary` doesn't read as one long title.
 
+## 2026-12-08
+
+### Scanning with the camera comes in now
+When I'm holding the book or comic I don't want to type a title or 17 digits. So there's a camera button that reads the barcode. This changes the comics design, which said barcodes are typed in v1 and left the camera for later. Design: [`scan-and-add.md`](scan-and-add.md).
+
+### Comics: read the printed add-on digits, and I confirm
+The Mac can read a comic's main barcode but not the small add-on next to it, and the add-on is what says which issue it is. So the app reads the 5 digits printed above it as text. That can misread, so a comic always stops on a card that shows what it read and the issue it found, and I confirm it before anything gets added.
+
+### Add and Scan go at the bottom of the sidebar
+The main window gets "＋ Add" and a camera button at the bottom of the sidebar, like Reminders' "Add List". ＋ Add opens the add screen with a search box. I picked this over toolbar buttons, and over big buttons on the empty screen.
+
+### A book's cover is my edition's, or a photo of it
+I want the cover of the copy I own, not whichever edition Open Library shows first. So the cover comes from Open Library's record for my ISBN, then Google Books for that same ISBN. If neither has one, and I'm holding the book because I scanned it, Remember offers to take a photo of the cover. It never falls back to another edition's cover.
+
+### Add by hand is the fallback, not the next step
+On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
+
+### The camera preview is mirrored
+The scanner and the cover photo show the camera like a mirror, so when I move the book left it moves left on screen. That makes lining it up in the box easier. Only the preview is flipped. What gets read and saved isn't.
+
+### Comics: keep Metron, add GCD for ISBNs, better search in the app
+Metron stays for barcodes, issue lists, and covers. The Grand Comics Database comes in for looking up trades by ISBN, since Metron can't. No database does typo-tolerant search, so Remember will do that itself on top of looser searches. Design first.
+
 ---
 
 ## Still open

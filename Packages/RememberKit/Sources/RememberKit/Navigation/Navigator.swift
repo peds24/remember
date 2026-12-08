@@ -178,6 +178,71 @@ public final class Navigator {
         requestExit(for: .command { [weak self] in self?.startEntry(inBookWith: id) })
     }
 
+    // MARK: Adding and scanning
+
+    /// True while the scanner sheet is up.
+    public private(set) var scannerOpen = false
+    /// An issue the scanner's confirm card found, and the search it belongs
+    /// to, for that add screen to start from.
+    private var pendingIssue: (issue: IssueCandidate, query: String)?
+
+    /// ＋ Add and ⌘N: an empty add screen, after the exit guard.
+    public func openAdd() {
+        pendingIssue = nil
+        scannedQuery = nil
+        requestExit(for: .command { [weak self] in self?.select(.add(query: "")) })
+    }
+
+    /// 📷: the exit guard first, then an empty add screen with the scanner
+    /// over it. So a scan result never has to wait on "Where did you stop?".
+    public func openScanner() {
+        pendingIssue = nil
+        scannedQuery = nil
+        // Back to false first, so a sheet that never appeared can't leave
+        // this stuck at true with no change for the window to see.
+        scannerOpen = false
+        requestExit(for: .command { [weak self] in
+            self?.select(.add(query: ""))
+            self?.scannerOpen = true
+        })
+    }
+
+    public func closeScanner() {
+        scannerOpen = false
+    }
+
+    /// The confirm card's "Add": opens the add screen for that code and
+    /// leaves the issue for it to start from.
+    public func add(issue: IssueCandidate, query: String) {
+        pendingIssue = (issue, query)
+        select(.add(query: query))
+    }
+
+    /// The ISBN the scanner just read, so that add screen knows the book is in
+    /// my hand.
+    private var scannedQuery: String?
+
+    /// The scanner read a book's ISBN: its add screen, marked as scanned.
+    public func addScanned(_ isbn: String) {
+        scannedQuery = isbn
+        select(.add(query: isbn))
+    }
+
+    /// Whether this search came from the scanner. Once, and only for the
+    /// same search.
+    public func takeScanned(for query: String) -> Bool {
+        defer { scannedQuery = nil }
+        return scannedQuery == query
+    }
+
+    /// The issue left by `add(issue:query:)`, once, and only for the same
+    /// search. Anything else drops it, so it can't be added later unseen.
+    public func takePendingIssue(for query: String) -> IssueCandidate? {
+        defer { pendingIssue = nil }
+        guard let pendingIssue, pendingIssue.query == query else { return nil }
+        return pendingIssue.issue
+    }
+
     // MARK: Comics
 
     /// Runs the next-issue check for the banner. Called after the footer

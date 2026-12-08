@@ -47,9 +47,12 @@ public struct OpenLibraryClient: Sendable {
         guard let title = edition.title else { return [] }
 
         var authorKeys = (edition.authors ?? []).map(\.key)
-        if authorKeys.isEmpty, let workKey = edition.works?.first?.key {
-            authorKeys = await workAuthorKeys(workKey)
+        if authorKeys.isEmpty, let workKey = edition.works?.first?.key, let work = await work(workKey) {
+            authorKeys = (work.authors ?? []).map(\.author.key)
         }
+        // Only this edition's own cover. The work's covers are other
+        // editions', and I want the cover of the copy I own.
+        let coverID = edition.covers?.first { $0 > 0 }
         let names = await authorNames(Array(authorKeys.prefix(3)))
 
         return [BookCandidate(
@@ -57,18 +60,17 @@ public struct OpenLibraryClient: Sendable {
             author: names.joined(separator: ", "),
             isbn: isbn13,
             pageCount: positive(edition.number_of_pages),
-            coverURL: Self.coverURL(edition.covers?.first { $0 > 0 }),
+            coverURL: Self.coverURL(coverID),
             year: Self.year(in: edition.publish_date),
             source: .openLibrary,
             sourceID: edition.works?.first?.key
         )]
     }
 
-    /// The work's author keys, or none if the work can't be fetched.
-    private func workAuthorKeys(_ workKey: String) async -> [String] {
-        guard let data = try? await http.get(Self.url(workKey)),
-              let work = try? decode(Work.self, from: data) else { return [] }
-        return (work.authors ?? []).map(\.author.key)
+    /// The work record, or nil if it can't be fetched.
+    private func work(_ workKey: String) async -> Work? {
+        guard let data = try? await http.get(Self.url(workKey)) else { return nil }
+        return try? decode(Work.self, from: data)
     }
 
     /// Fetches the author records in parallel, keeping their order. A failed
