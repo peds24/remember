@@ -1543,8 +1543,9 @@ entry 46 removes it in step 6.
     fixture → the series tab is created, and "Write about #1 now?" appears.
     "Just mark it read" shows "Read #1" in the overview.
 *   **M3.** On that series, "Load stub issue list (next out)", then New entry,
-    then accept the suggested issue in the footer → the banner says "#<N> is
-    out. Start it?". Start opens a new entry with #<N+1> suggested.
+    then accept the suggested issue (#<N>) in the footer → the banner says
+    "#<N+1> is out. Start it?". Start opens a new entry with #<N+1>
+    suggested, the issue that's out.
 *   **M4.** "Load stub issue list (next later)", then New entry and accept →
     the banner says "#<N> comes out <date>", and the editor keeps focus.
 *   **M5.** On a series at #14 (from M3's entries), click "Mark #15 read" on
