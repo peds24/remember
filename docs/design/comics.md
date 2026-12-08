@@ -1539,9 +1539,10 @@ entry 46 removes it in step 6.
         Works.
     *   Keychain Access shows 2 items under `com.peds24.remember`, or 3 with
         the Google key.
-*   **M2.** Debug → "Add by code…" with the Absolute Batman #1 UPC from C9's
-    fixture → the series tab is created, and "Write about #1 now?" appears.
-    "Just mark it read" shows "Read #1" in the overview.
+*   **M2.** Debug → "Add by code…" with Absolute Batman #1's real UPC plus
+    add-on (76194138584600111; the one in C9's fixture is made up) → Metron's
+    hit shows as a result. Picking it creates the series tab, and "Write about
+    #1 now?" appears. "Just mark it read" shows "Read #1" in the overview.
 *   **M3.** On that series, "Load stub issue list (next out)", then New entry,
     then accept the suggested issue (#<N>) in the footer → the banner says
     "#<N+1> is out. Start it?". Start opens a new entry with #<N+1>
