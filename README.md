@@ -38,6 +38,7 @@ I read a lot of comics, so they get their own handling.
 - **Collected editions** (trades, omnibuses) are just books, found by ISBN like anything else.
 - **Series** get one tab for the whole run. I log each issue I read, and Remember tells me when the next one is out.
 - **Marks** are for when I read without writing anything: `mark absolute batman #15` and it's logged.
+- **Trades** found by ISBN also check the [Grand Comics Database](https://www.comics.org), which knows comic collections that book databases often don't, including what issues they collect. Comic details from the Grand Comics Database (comics.org), under CC BY-SA 4.0.
 
 ### Setup
 

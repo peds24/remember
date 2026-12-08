@@ -264,6 +264,11 @@ private struct ResultsList: View {
                                           book.pageCount.map { "\($0) pages" }]
                                         .compactMap { $0 }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(Color.rememberSecondaryText)
+                                    // A comic trade GCD knows: what's in it.
+                                    if let collects = book.collects {
+                                        Text(collects)
+                                            .font(.caption).foregroundStyle(Color.rememberSecondaryText)
+                                    }
                                 }
                             }
                         }
@@ -429,6 +434,10 @@ private struct UnitStep: View {
                 }
                 .keyboardShortcut(.defaultAction)
             }
+        }
+        // A trade GCD found starts with "Comic (collected edition)" on.
+        .onAppear {
+            if case .chooseUnit(let candidate) = flow.state { isComic = candidate.isComic }
         }
     }
 }
