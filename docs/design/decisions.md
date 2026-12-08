@@ -310,6 +310,9 @@ Metron stays for barcodes, issue lists, and covers. The Grand Comics Database co
 
 ### The window opens on "Where you left off"
 Out of three looks (writing first, covers first, catching up first), I picked catching up. With nothing open, the main window lists what I'm reading: my last line, where I stopped, and one button to keep going. The command bar shows the same list before I type anything. The sidebar and tabs stay as they are. Design: [`pick-up.md`](pick-up.md).
+
+### Getting back to "Where you left off"
+A "Where you left off" row sits at the top of the sidebar, above Reading, and ⌘0 does the same from the menu. Before this, once a book was open there was no way back to the page.
 ---
 
 ## Still open

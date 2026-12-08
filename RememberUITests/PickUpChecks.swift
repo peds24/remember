@@ -11,8 +11,8 @@ final class PickUpChecks: RememberUITestCase {
         openWindow()
         addSampleBook()
         XCTAssert(tabs.firstMatch.waitForExistence(timeout: 5))
-        debug("Show Where You Left Off")
-        XCTAssert(pickUpTitle.waitForExistence(timeout: 5))
+        window.buttons["sidebarPickUp"].click()
+        XCTAssert(pickUpTitle.waitForExistence(timeout: 5), "the sidebar row didn't go back")
     }
 
     @MainActor func testNothingOnTheGo() {
@@ -54,5 +54,14 @@ final class PickUpChecks: RememberUITestCase {
         // remember on a book with no entries opens the book.
         XCTAssert(button("New entry").waitForExistence(timeout: 5) || window.textViews["entryEditor"].exists,
                   "Return didn't open the book")
+    }
+
+    @MainActor func testCommandZeroGoesBack() {
+        openWindow()
+        addSampleBook()
+        XCTAssert(tabs.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(pickUpTitle.exists)
+        app.typeKey("0", modifierFlags: .command)
+        XCTAssert(pickUpTitle.waitForExistence(timeout: 5), "⌘0 didn't go back")
     }
 }

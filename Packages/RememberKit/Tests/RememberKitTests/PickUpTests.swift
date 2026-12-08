@@ -93,6 +93,17 @@ import Testing
         #expect(card.action == .continueReading)
     }
 
+    /// "Where did you stop?" can save an entry with no text, just a page.
+    /// The card still shows my last real line.
+    @Test func aBlankNewerEntryKeepsTheOlderLine() throws {
+        let dune = try book()
+        try entry("The water discipline scene.", page: 200, daysAgo: 3, on: dune)
+        try entry("", page: 230, daysAgo: 0, on: dune)
+        let card = try #require(try cards().first)
+        #expect(card.lastLine == "The water discipline scene.")
+        #expect(card.whereAndWhen == "p. 230 · today")
+    }
+
     // MARK: Series
 
     @Test func aSeriesWithTheNextIssueOut() throws {
@@ -148,5 +159,13 @@ import Testing
         #expect(day(1) == "yesterday")
         #expect(day(3) == "Monday")
         #expect(day(8) == "Dec 2")
+    }
+
+    @Test func aFutureDayIsToday() {
+        #expect(PickUp.relativeDay(Self.daysAgo(-2), today: Self.today, calendar: Self.utc) == "today")
+    }
+
+    @Test func anOlderYearShowsTheYear() {
+        #expect(PickUp.relativeDay(Self.daysAgo(400), today: Self.today, calendar: Self.utc) == "Nov 5, 2025")
     }
 }

@@ -36,9 +36,12 @@ public enum PickUp {
 
     private static func card(for book: Book, today: Date, calendar: Calendar) -> Card {
         let entries = book.openReading?.entriesByDate ?? []
-        let lastLine = entries.last { !$0.isMark }
+        // The newest entry that has text: "Where did you stop?" can save one
+        // with only a page, and that shouldn't hide my last real line.
+        let lastLine = entries.reversed().lazy
+            .filter { !$0.isMark }
             .map(DisplayText.firstLine(of:))
-            .flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
         let whereAndWhen = entries.last { $0.progressValue != nil }.map { stop in
             let place = place(of: stop)
@@ -78,11 +81,13 @@ public enum PickUp {
         }
     }
 
-    /// "today", "yesterday", the weekday within 6 days, then "Dec 2".
+    /// "today", "yesterday", the weekday within 6 days, then "Dec 2", or
+    /// "Nov 5, 2025" in another year. A date ahead of today (another device's
+    /// clock) counts as today.
     public static func relativeDay(_ date: Date, today: Date, calendar: Calendar) -> String {
         let days = daysBetween(date, today, calendar: calendar) ?? 0
         switch days {
-        case 0: return "today"
+        case ...0: return "today"
         case 1: return "yesterday"
         case 2...6: return weekday(date, calendar: calendar)
         default:
@@ -90,7 +95,8 @@ public enum PickUp {
             formatter.calendar = calendar
             formatter.timeZone = calendar.timeZone
             formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.dateFormat = "MMM d"
+            let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: today)
+            formatter.dateFormat = sameYear ? "MMM d" : "MMM d, yyyy"
             return formatter.string(from: date)
         }
     }

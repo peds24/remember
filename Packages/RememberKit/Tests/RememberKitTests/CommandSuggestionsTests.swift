@@ -156,9 +156,10 @@ import Testing
         #expect(choice == .run(.remember, dune, location: nil))
     }
 
+    /// Rows are worked out from the text on every redraw, so clearing the
+    /// field (or leaving only spaces) shows the list again.
     @Test func clearingTheFieldBringsTheListBack() throws {
-        _ = try rows("w")
-        #expect(CommandParser.parse("").isBlank)
+        #expect(CommandParser.parse("   ").isBlank)
         #expect(currentTitles(try rows("")) == ["Dune"])
     }
 

@@ -56,6 +56,13 @@ catching me up instead.
     under it, smaller).
 *   **Many books:** the page scrolls. No limit.
 
+## Getting back to it (decided 2026-12-08)
+
+*   A "Where you left off" row at the top of the sidebar, above Reading,
+    bold while the page is showing.
+*   ⌘0, as "Where You Left Off" in the View menu.
+*   Both go through the exit guard like any other move away from an entry.
+
 ## The command bar, before I type
 
 *   With the field empty, the list under it shows my current reads, the
