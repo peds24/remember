@@ -14,7 +14,7 @@ struct AddBookView: View {
         // and before the flow exists there are none, so the task never ran.
         ZStack(alignment: .top) {
             if let flow {
-                AddFlowContent(flow: flow)
+                AddFlowContent(flow: flow, search: search)
                     .onChange(of: flow.state.destination) { _, destination in
                         if let destination, !leaving { finish(destination, wroteIssue: flow.wroteIssue) }
                     }
@@ -28,7 +28,11 @@ struct AddBookView: View {
                                    lookup: services.lookup, library: services.library,
                                    refresher: services.refresher)
             self.flow = flow
-            await flow.start()
+            if let issue = navigator.takePendingIssue() {
+                await flow.start(picking: issue)
+            } else {
+                await flow.start()
+            }
         }
         .onExitCommand { flow?.cancel() }
         // Clicking a tab or the sidebar mid-save leaves this screen. Cancel
@@ -36,6 +40,17 @@ struct AddBookView: View {
         .onDisappear {
             leaving = true
             flow?.cancel()
+        }
+    }
+
+    /// Return in the search box: a fresh add flow for the new text. The
+    /// same text again just searches again.
+    private func search(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed == query {
+            Task { await flow?.start() }
+        } else {
+            navigator.select(.add(query: trimmed))
         }
     }
 
@@ -52,13 +67,34 @@ struct AddBookView: View {
 
 private struct AddFlowContent: View {
     @Bindable var flow: AddBookFlow
+    let search: (String) -> Void
     @Environment(\.openSettings) private var openSettings
+    @State private var text = ""
+    @FocusState private var searchFocused: Bool
+
+    /// The search box shows while searching and on the results. The later
+    /// steps keep the title, so it's clear what's being added.
+    private var showsSearch: Bool {
+        switch flow.state {
+        case .searching, .results: true
+        default: false
+        }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text("Add “\(flow.query)”").font(.literata(size: 22))
+                    if showsSearch {
+                        TextField("Title, ISBN, or barcode", text: $text)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.literata(size: 17))
+                            .focused($searchFocused)
+                            .accessibilityIdentifier("addSearchField")
+                            .onSubmit { search(text) }
+                    } else {
+                        Text("Add “\(flow.query)”").font(.literata(size: 22))
+                    }
                     Spacer()
                     // Esc may have nothing focused to reach, so every step
                     // has a way back.
@@ -72,6 +108,14 @@ private struct AddFlowContent: View {
             .padding(24)
             .frame(maxWidth: 680, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .task {
+            text = flow.query
+            guard flow.query.isEmpty else { return }
+            // Focus set during the first layout is lost when the sidebar
+            // button that opened this screen keeps it, so wait a moment.
+            try? await Task.sleep(for: .milliseconds(150))
+            searchFocused = true
         }
     }
 
