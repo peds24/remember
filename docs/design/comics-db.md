@@ -71,9 +71,12 @@ issue lists with dates, and covers.
     skips GCD.
 *   **The request:** `GET https://www.comics.org/api/v2/issues/?isbn=<hyphenated>&format=json`,
     no login, with the app's usual User-Agent. Under the normal provider
-    deadline. One request per ISBN (my call): GCD matches the stored text
-    exactly, so a trade stored without hyphens or as ISBN-10 is missed, but
-    a second try would halve the 30-an-hour budget. If several issues come
+    deadline. GCD matches the stored text exactly. The official hyphens come
+    first; if they miss, one more try with the publisher part one digit
+    longer, because some publishers print it that way (DC's
+    `978-1-79950-117-6`, where the table says `978-1-7995-0117-6`). So a miss
+    costs 2 of the 30 an hour (my call, changed while building). A trade
+    stored without hyphens or as ISBN-10 is still missed. If several issues come
     back, the first one is used.
 *   **Running it:** GCD and Open Library are asked at the same time. Google
     is asked as today (when Open Library errors or finds nothing, and for a
