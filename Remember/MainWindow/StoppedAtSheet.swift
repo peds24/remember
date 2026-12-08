@@ -30,6 +30,7 @@ struct StoppedAtSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(asksForIssue ? "Which issue?" : "Where did you stop?").font(.headline)
             TextField(asksForIssue ? "#" : "Page", text: $text)
+                .accessibilityIdentifier("sheetField")
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 160)
             if let error {

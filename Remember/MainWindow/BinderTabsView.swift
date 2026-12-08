@@ -28,6 +28,8 @@ struct BinderTabsView: View {
                             .foregroundStyle(selected ? Color.rememberText : Color.rememberSecondaryText)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("binderTab")
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 8)

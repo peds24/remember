@@ -21,14 +21,48 @@ final class AppServices: NavigatorHost, CommandRunnerHost {
     var openMainWindow: (() -> Void)?
 
     static func load() -> Result<AppServices, Error> {
-        Result { AppServices(container: try ModelContainerFactory.make()) }
+        Result {
+            #if DEBUG
+            // UI tests start from an empty library every launch.
+            if let index = CommandLine.arguments.firstIndex(of: "-uiStorePath"),
+               CommandLine.arguments.indices.contains(index + 1) {
+                // UI tests that need a store on disk: relaunching (check 9)
+                // and a broken store (check 18).
+                let url = URL(fileURLWithPath: CommandLine.arguments[index + 1])
+                return AppServices(container: try ModelContainerFactory.make(at: url))
+            }
+            if CommandLine.arguments.contains("-uiTesting") {
+                return AppServices(container: try ModelContainerFactory.make(inMemory: true))
+            }
+            #endif
+            return AppServices(container: try ModelContainerFactory.make(at: storeURL))
+        }
+    }
+
+    /// Debug builds keep their own store, so testing never touches my notes.
+    static var storeURL: URL {
+        #if DEBUG
+        if let index = CommandLine.arguments.firstIndex(of: "-uiStorePath"),
+           CommandLine.arguments.indices.contains(index + 1) {
+            return URL(fileURLWithPath: CommandLine.arguments[index + 1])
+        }
+        return ModelContainerFactory.storeURL(fileName: "Remember-Debug.store")
+        #else
+        return ModelContainerFactory.storeURL
+        #endif
     }
 
     private init(container: ModelContainer) {
         self.container = container
         library = Library(context: container.mainContext)
         navigator = Navigator(library: library)
+        #if DEBUG
+        // UI tests never read or write my real keychain items.
+        credentials = CommandLine.arguments.contains("-uiTesting")
+            ? InMemoryCredentialStore() : KeychainCredentialStore()
+        #else
         credentials = KeychainCredentialStore()
+        #endif
         http = URLSessionHTTPClient()
         lookup = LookupService(http: http, credentials: credentials)
         refresher = IssueListRefresher(library: library, lookup: lookup)

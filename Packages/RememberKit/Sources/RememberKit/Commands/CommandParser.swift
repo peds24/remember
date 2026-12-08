@@ -19,4 +19,13 @@ public enum CommandParser {
         return ParsedCommand(verb: candidates.count == 1 ? candidates[0] : nil,
                              query: String(rest), verbCandidates: candidates)
     }
+
+    /// The first word, when it resolves to exactly one verb. The bar colors
+    /// it so the command stands apart from the title after it.
+    public static func verbRange(in text: String) -> Range<String.Index>? {
+        guard let start = text.firstIndex(where: { !$0.isWhitespace }) else { return nil }
+        let end = text[start...].firstIndex(where: \.isWhitespace) ?? text.endIndex
+        guard parse(String(text[start..<end])).verb != nil else { return nil }
+        return start..<end
+    }
 }

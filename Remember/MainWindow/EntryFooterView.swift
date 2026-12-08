@@ -79,6 +79,7 @@ private struct StoppedAtField: View {
             TextField("", text: $text)
                 .frame(width: 60)
                 .textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("stoppedAtField")
                 .overlay {
                     if entry.kindValue == .session, entry.progressValue == nil {
                         RoundedRectangle(cornerRadius: 5).stroke(Color.accentColor, lineWidth: 2)
@@ -136,6 +137,7 @@ private struct IssueField: View {
             Text("Issue")
             TextField(suggested.map { "#\($0)" } ?? "#", text: $text)
                 .frame(width: 90)
+                .accessibilityIdentifier("issueField")
                 .textFieldStyle(.roundedBorder)
                 .textInputSuggestions(DisplayText.issueSuggestions(book.issues, around: stop), id: \.self) {
                     Text("#\($0)").textInputCompletion($0)

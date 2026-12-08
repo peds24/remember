@@ -10,7 +10,9 @@ struct AddBookView: View {
     @State private var leaving = false
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: a Group hands its modifiers to its children,
+        // and before the flow exists there are none, so the task never ran.
+        ZStack(alignment: .top) {
             if let flow {
                 AddFlowContent(flow: flow)
                     .onChange(of: flow.state.destination) { _, destination in
@@ -225,12 +227,12 @@ private struct ManualForm: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            TextField(isSeries ? "Series name" : "Title", text: $title)
+            TextField(isSeries ? "Series name" : "Title", text: $title).accessibilityIdentifier("titleField")
             if isSeries {
                 TextField("Publisher", text: $publisher)
             } else {
                 TextField("Author", text: $author)
-                TextField("Pages", text: $pages)
+                TextField("Pages", text: $pages).accessibilityIdentifier("pagesField")
             }
             HStack {
                 Button("Back") { flow.back() }

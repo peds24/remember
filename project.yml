@@ -33,10 +33,32 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+  RememberUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [RememberUITests]
+    dependencies:
+      - target: Remember
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peds24.remember.uitests
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        TEST_TARGET_NAME: Remember
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Remember:
     build:
       targets:
         Remember: all
+        RememberUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [RememberUITests]
+      # No automatic screen recordings or full-screen snapshots: they can
+      # show whatever else is on the desktop.
+      captureScreenshotsAutomatically: false

@@ -28,6 +28,7 @@ private struct EntryContent: View {
             header
             if let notice = navigator.notice { NoticeBanner(notice: notice) }
             EntryEditor(text: $entry.body, kind: entry.kindValue)
+                .accessibilityIdentifier("entryEditor")
                 .padding(.horizontal, 24)
             if entry.kindValue == .review, let reading = entry.reading {
                 ReviewRatingView(reading: reading).padding(.bottom, 8)

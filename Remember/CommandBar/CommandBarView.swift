@@ -6,7 +6,6 @@ struct CommandBarView: View {
     @Bindable var model: CommandBarModel
     let controller: CommandPanelController
     @Environment(\.services) private var services
-    @FocusState private var focused: Bool
 
     private var command: ParsedCommand { CommandParser.parse(model.text) }
 
@@ -22,8 +21,6 @@ struct CommandBarView: View {
         }
         .padding(20)
         .frame(width: CommandPanel.size.width, height: CommandPanel.size.height, alignment: .top)
-        .onAppear { focused = true }
-        .onChange(of: model.shown) { focused = true }
         .onChange(of: rows.count, initial: true) { model.rowCount = rows.count }
         .onChange(of: model.text) {
             model.highlight = 0
@@ -38,13 +35,11 @@ struct CommandBarView: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TextField("add, write, remember, finish, or mark", text: $model.text)
-                .textFieldStyle(.plain)
-                .font(.literata(size: 22))
-                .focused($focused)
+            CommandField(text: $model.text, placeholder: "add, write, remember, finish, or mark",
+                         focusToken: model.shown, onSubmit: submit)
+                .frame(height: 30)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
-                .onSubmit(submit)
 
             if let hint = model.hint {
                 Text(hint)

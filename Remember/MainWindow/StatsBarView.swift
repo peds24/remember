@@ -16,6 +16,7 @@ struct StatsBarView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+                .accessibilityIdentifier("statsBar")
         }
     }
 }
