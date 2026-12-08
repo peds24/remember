@@ -15,7 +15,7 @@ final class StoreChecks: RememberUITestCase {
     }
 
     override func tearDownWithError() throws {
-        if app.state != .notRunning { app.terminate() }
+        if let app, app.state != .notRunning { app.terminate() }
         try? FileManager.default.removeItem(at: Self.folder)
     }
 

@@ -21,6 +21,7 @@ Use the bug report template. Include your macOS version, what you did, what you 
    - `swift test --package-path Packages/RememberKit`
    - `xcodebuild -project Remember.xcodeproj -scheme Remember build`, with no new warnings
    - If you touched the main window, the command bar, or comics: `xcodebuild -project Remember.xcodeproj -scheme Remember -destination 'platform=macOS' test`. These are UI tests. They move the mouse and type for several minutes, so leave the Mac alone while they run. They use an empty in-memory library, so your own notes are never touched.
+   - The live checks (Metron, the hotkey, open at login, and a rebuild) skip unless you run with `TEST_RUNNER_REMEMBER_LIVE_CHECKS=1` in front. They need your Metron login saved in Settings and the network. They change the hotkey and the login item, then put them back. Check 16 adds a book to the Debug library, so run its part 1, change any line and rebuild, then run part 2, which deletes the book.
 4. Fill out the PR template, and link the issue it closes.
 
 ## Code style

@@ -460,3 +460,22 @@ They can be run again after any change. The cost is that they take over the mous
 **Still to check by hand:**
 - M1, M2, M9, and the Metron version of M7: these need my Metron login.
 - 12 (change the hotkey and relaunch), 16 (no "access data" prompt after a rebuild), 17 (open at login).
+
+### 2026-12-08: The rest of the manual checks
+
+**What happened:**
+- Turned the checks that need my Metron login or touch real settings into UI tests too: `MetronChecks`, `SystemChecks`, and `RebuildChecks`. They skip unless `TEST_RUNNER_REMEMBER_LIVE_CHECKS=1` is set, since they use my keychain, the network, and the Debug store.
+- I entered my keychain password once for the rebuilt app. After that nothing asked again.
+- Passing: M1 (my login loads after a relaunch, both Checks say Works, 3 keychain items), M2 (Absolute Batman #1 by its real barcode, then "Write about #1 now?" and "Just mark it read"), M7 with Metron ("You stopped this at #1", Resume keeps the mark), 12 (⌃⌥M works after a relaunch, ⌃⌥R doesn't, then ⌃⌥R goes back), 16 (new code signature, the book is still there, no prompt window), and the Settings half of 17 (Off, Enabled, Off).
+- The barcode in our fixture is made up, so the tests use the real one for Absolute Batman #1, first printing, cover A: 76194138584600111.
+- M2 as written skips a step. Metron's hit shows as a result I click first, which is what CUJ 1 says ("I confirm"). The test clicks it.
+- M9 can't really run with real data. Absolute Batman's list on Metron has no Annual 1, so `mark absolute batman #annual 1` used the fallback for unknown issues: one past the furthest, so right after #1, and "#3 is out". That's what the fallback is supposed to do. Matching "annual 1" to a list item is covered by the `IssueList` unit tests.
+- Metron said "Couldn't reach it" once on a Check right after a burst of lookups, then worked. Probably its rate limit.
+
+**Design Decisions:**
+
+*Why gate the live checks instead of mocking them?*
+The point of these checks is the real thing: my real login, the real keychain prompt, a real rebuild. Mocked, they'd just repeat the unit tests. Gating keeps a plain `xcodebuild test` safe for anyone else.
+
+**Still to check by hand:**
+- 17's other half: turn on "Open at login", log out and back in. Neither window should show, the hotkey should work, and the log should say `launchedAtLogin = true`.
