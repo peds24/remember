@@ -33,9 +33,12 @@ public final class ComicConfirmModel {
     /// The code as typed after `add`: the UPC plus the add-on.
     public var query: String { upc + addOn }
 
-    /// Looks up the full code. Does nothing until it's 12 + 5 digits.
+    /// Looks up the full code, or the 12 digits alone when the add-on is
+    /// empty (Metron then lists that run's issues). A partly typed add-on
+    /// waits.
     public func lookUp() async {
-        guard let code = UPC.normalize(query), code.count == 17 else {
+        let wanted = addOn.isEmpty ? 12 : 17
+        guard let code = UPC.normalize(query), code.count == wanted else {
             state = .needsAddOn
             return
         }

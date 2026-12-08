@@ -227,15 +227,13 @@ import Testing
         #expect(entry.progressValue == 1)
     }
 
-    @Test func twelveDigitsShowsBothIssues() async throws {
+    @Test func twelveDigitsShowsEveryIssueInTheRun() async throws {
         let (flow, _) = flow("761941387413", [
-            StubURL.metronUPC("761941387413"): .fixture("metron-upc-12-digit.json"),
-            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
-            StubURL.metronIssue(152099): .fixture("metron-issue-152099.json"),
+            StubURL.metronUPCPrefix("761941387413"): .fixture("metron-upc-prefix-page1.json"),
         ])
         await flow.start()
         guard case .results = flow.state else { Issue.record("expected .results"); return }
-        #expect(flow.results.issues.count == 2)
+        #expect(flow.results.issues.count == 3)
     }
 
     @Test func aSeriesPickAsksToWriteAndStartsTheRefresh() async throws {

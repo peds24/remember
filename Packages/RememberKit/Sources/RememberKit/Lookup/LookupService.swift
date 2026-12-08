@@ -79,7 +79,11 @@ public final class LookupService: Sendable {
         }
         if let upc = UPC.normalize(query) {
             let metron = self.metron
-            switch await metronCall({ try await metron.issues(upc: upc) }) {
+            // 12 digits (no add-on): every issue with that start.
+            let byPrefix = upc.count == 12
+            switch await metronCall({
+                byPrefix ? try await metron.issues(upcPrefix: upc) : try await metron.issues(upc: upc)
+            }) {
             case .success(let issues): return LookupResults(issues: issues)
             case .failure(let problem): return LookupResults(metronProblem: problem)
             }

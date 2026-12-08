@@ -140,18 +140,17 @@ import Testing
         #expect(await stub.calls.allSatisfy { $0.host == "metron.cloud" })
     }
 
+    /// 12 digits (no add-on) lists the run's issues by prefix, newest first.
     @Test func twelveDigitUPCGivesEveryIssue() async {
         let stub = StubHTTPClient([
-            StubURL.metronUPC("761941387413"): .fixture("metron-upc-12-digit.json"),
-            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
-            StubURL.metronIssue(152099): .fixture("metron-issue-152099.json"),
+            StubURL.metronUPCPrefix("761941387413"): .fixture("metron-upc-prefix-page1.json"),
         ])
         let result = await service(stub, credentials: login).lookup("761941387413")
-        #expect(result.issues.map(\.metronID) == [152001, 152099])
+        #expect(result.issues.map(\.metronID) == [152003, 152002, 152001])
     }
 
     @Test func unknownUPCIsEmptyWithNoProblem() async {
-        let stub = StubHTTPClient([StubURL.metronUPC("036000291452"): .fixture("metron-upc-empty.json")])
+        let stub = StubHTTPClient([StubURL.metronUPCPrefix("036000291452"): .fixture("metron-upc-empty.json")])
         let result = await service(stub, credentials: login).lookup("036000291452")
         #expect(result.isEmpty)
         #expect(result.metronProblem == nil)
@@ -317,5 +316,12 @@ import Testing
     func aGCDFailureKeepsTheBookResult(_ failure: LookupError) async {
         let without = await service(StubHTTPClient(novelRoutes)).lookup("9780593135204")
         #expect(await novelResult(gcd: .error(failure)) == without)
+    }
+
+    @Test func aTwelveDigitUPCMakesNoDetailRequests() async {
+        let stub = StubHTTPClient([StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-page1.json")])
+        let result = await service(stub, credentials: login).lookup("761941385846")
+        #expect(result.issues.count == 3)
+        #expect(await stub.calls.allSatisfy { !$0.path.hasPrefix("/api/issue/1") })
     }
 }

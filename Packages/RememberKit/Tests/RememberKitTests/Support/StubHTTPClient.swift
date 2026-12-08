@@ -75,6 +75,8 @@ enum StubURL {
 
     static let metronBase = "https://metron.cloud/api"
     static func metronUPC(_ code: String) -> String { "\(metronBase)/issue/?upc=\(code)" }
+    static func metronUPCPrefix(_ code: String) -> String { "\(metronBase)/issue/?upc_starts_with=\(code)" }
+    static let metronUPCPrefixPage2 = "\(metronBase)/issue/?page=2&upc_starts_with=761941385846"
     static func metronIssue(_ id: Int) -> String { "\(metronBase)/issue/\(id)/" }
     static func metronSeriesSearch(_ name: String) -> String { "\(metronBase)/series/?name=\(name)" }
     static func metronSeries(_ id: Int) -> String { "\(metronBase)/series/\(id)/" }

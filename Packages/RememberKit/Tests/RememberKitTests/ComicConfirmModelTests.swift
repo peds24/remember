@@ -31,8 +31,15 @@ import Testing
         #expect(model.query == Self.full)
     }
 
-    @Test func noAddOnWaits() async {
-        let (model, stub) = model(oneIssue, addOn: nil)
+    @Test func noAddOnLooksUpTheTwelveDigits() async {
+        let (model, _) = model([StubURL.metronUPCPrefix(Self.upc): .fixture("metron-upc-prefix-page1.json")], addOn: nil)
+        await model.lookUp()
+        guard case .several(let issues) = model.state else { Issue.record("expected .several, got \(model.state)"); return }
+        #expect(issues.count == 3)
+    }
+
+    @Test func aPartialAddOnWaits() async {
+        let (model, stub) = model(oneIssue, addOn: "001")
         await model.lookUp()
         #expect(model.state == .needsAddOn)
         #expect(await stub.calls.isEmpty)

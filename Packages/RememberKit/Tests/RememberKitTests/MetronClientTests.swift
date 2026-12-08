@@ -164,4 +164,36 @@ import Testing
             try await MetronClient(http: stub, credentials: login).searchSeries("batmn")
         }
     }
+
+    // MARK: By the 12 digits
+
+    @Test func aPrefixReadsTheListOnly() async throws {
+        let stub = StubHTTPClient([StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-page1.json")])
+        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
+        #expect(issues.map(\.label) == ["3", "2", "1"])
+        #expect(issues.allSatisfy { $0.series.metronID == 7700 && $0.writers.isEmpty })
+        #expect(await stub.calls.count == 1)
+    }
+
+    @Test func aPrefixReadsAtMostTwoPagesAndKeepsTheNewestTen() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-many-p1.json"),
+            StubURL.metronUPCPrefixPage2: .fixture("metron-upc-prefix-many-p2.json"),
+        ])
+        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
+        #expect(issues.count == 10)
+        #expect(issues.first?.storeDay == "2025-12-01")
+        #expect(await stub.calls.count == 2)
+    }
+
+    @Test func missingSeriesIDsComeFromOneDetail() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-no-series-id.json"),
+            StubURL.metronIssue(152002): .fixture("metron-issue-152001.json"),
+        ])
+        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
+        #expect(issues.count == 2)
+        #expect(issues.allSatisfy { $0.series.metronID == 7700 })
+        #expect(await stub.calls.count == 2)
+    }
 }
