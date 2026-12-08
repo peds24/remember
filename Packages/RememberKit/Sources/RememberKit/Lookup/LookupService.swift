@@ -86,7 +86,7 @@ public final class LookupService: Sendable {
         }
 
         let metron = self.metron
-        async let series = metronCall { try await metron.series(name: query) }
+        async let series = metronCall { try await metron.searchSeries(query) }
         let books = await books(isbn: nil, title: query)
         switch await series {
         case .success(let found): return LookupResults(books: books, series: found)

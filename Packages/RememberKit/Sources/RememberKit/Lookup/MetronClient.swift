@@ -55,15 +55,33 @@ public struct MetronClient: Sendable {
 
     // MARK: Series
 
-    /// Up to 10 series. The display name's trailing " (2024)" is removed.
+    /// Series matching every word, first page only (up to 100). The display
+    /// name's trailing " (2024)" is removed.
     public func series(name: String) async throws -> [SeriesCandidate] {
         let headers = try authHeaders()
         let url = queryURL("\(Self.base)/series/", [URLQueryItem(name: "name", value: name)])
         let page = try decode(Page<SeriesListItem>.self, from: try await fetch(url, headers))
-        return page.results.prefix(10).map {
+        return page.results.map {
             SeriesCandidate(metronID: $0.id, name: Self.withoutYear($0.series),
                             startYear: $0.year_began, publisher: nil, issueCount: $0.issue_count)
         }
+    }
+
+    /// A forgiving search: `SeriesSearch`'s queries one at a time, stopping
+    /// once there are enough, then ranked. Only the first query's failure is
+    /// thrown; a later one just ends the search.
+    public func searchSeries(_ text: String) async throws -> [SeriesCandidate] {
+        var found: [SeriesCandidate] = []
+        for (index, query) in SeriesSearch.queries(for: text).enumerated() {
+            do {
+                found += try await series(name: query)
+            } catch {
+                if index == 0 { throw error }
+                break
+            }
+            if Set(found.map(\.metronID)).count >= SeriesSearch.enough { break }
+        }
+        return SeriesSearch.rank(found, for: text)
     }
 
     public func seriesDetail(id: Int) async throws -> SeriesCandidate {
