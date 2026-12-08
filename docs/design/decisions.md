@@ -287,7 +287,7 @@ I want the cover of the copy I own, not whichever edition Open Library shows fir
 On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
 
 ### Small calls in the GCD and search change
-Claude made these while designing and building, and I'm fine with them:
+Claude made these while designing and building. I haven't gone through them one by one yet, so any of them can still change:
 - A trade's title gets " Vol. N" when GCD numbers it, so Vol. 1 and Vol. 2 don't look like duplicates.
 - A trade keeps Open Library's or Google's ID when they know it. Only a trade GCD alone found is saved as "gcd".
 - GCD gets the official ISBN hyphens, then one more try with the publisher part a digit longer, since DC prints some that way. A miss costs 2 of GCD's 30 an hour.
