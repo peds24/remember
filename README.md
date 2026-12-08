@@ -18,6 +18,7 @@ It only tracks what you're reading right now. No backlog, no shelves, no social 
 
 ## What it does
 
+- **Where you left off.** With nothing open, the window lists what I'm reading: my last line, where I stopped, and one button to keep going. The command bar shows the same list before I type.
 - **Command bar first.** The app opens to a small Spotlight-style bar.
   - `add <title or ISBN>` finds the book and pulls in its details
   - `write <book>` starts a new entry

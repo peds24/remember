@@ -1,6 +1,6 @@
 # Where you left off
 
-Status: draft, 2026-12-08. Direction C from the UX mockups
+Status: built, 2026-12-08. Direction C from the UX mockups
 (`docs/design/mockups/ux-directions.html`), picked by Pedro over "Paper"
 (writing first) and "Shelf" (covers first).
 
