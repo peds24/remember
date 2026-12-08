@@ -47,8 +47,13 @@ public struct OpenLibraryClient: Sendable {
         guard let title = edition.title else { return [] }
 
         var authorKeys = (edition.authors ?? []).map(\.key)
-        if authorKeys.isEmpty, let workKey = edition.works?.first?.key {
-            authorKeys = await workAuthorKeys(workKey)
+        var coverID = edition.covers?.first { $0 > 0 }
+        // The work fills in what the edition is missing. Some editions only
+        // have a placeholder cover (-1) while the work has real ones.
+        if authorKeys.isEmpty || coverID == nil, let workKey = edition.works?.first?.key,
+           let work = await work(workKey) {
+            if authorKeys.isEmpty { authorKeys = (work.authors ?? []).map(\.author.key) }
+            if coverID == nil { coverID = work.covers?.first { $0 > 0 } }
         }
         let names = await authorNames(Array(authorKeys.prefix(3)))
 
@@ -57,18 +62,17 @@ public struct OpenLibraryClient: Sendable {
             author: names.joined(separator: ", "),
             isbn: isbn13,
             pageCount: positive(edition.number_of_pages),
-            coverURL: Self.coverURL(edition.covers?.first { $0 > 0 }),
+            coverURL: Self.coverURL(coverID),
             year: Self.year(in: edition.publish_date),
             source: .openLibrary,
             sourceID: edition.works?.first?.key
         )]
     }
 
-    /// The work's author keys, or none if the work can't be fetched.
-    private func workAuthorKeys(_ workKey: String) async -> [String] {
-        guard let data = try? await http.get(Self.url(workKey)),
-              let work = try? decode(Work.self, from: data) else { return [] }
-        return (work.authors ?? []).map(\.author.key)
+    /// The work record, or nil if it can't be fetched.
+    private func work(_ workKey: String) async -> Work? {
+        guard let data = try? await http.get(Self.url(workKey)) else { return nil }
+        return try? decode(Work.self, from: data)
     }
 
     /// Fetches the author records in parallel, keeping their order. A failed
@@ -137,6 +141,7 @@ public struct OpenLibraryClient: Sendable {
     private struct Work: Decodable {
         struct Entry: Decodable { let author: KeyRef }
         let authors: [Entry]?
+        let covers: [Int]?
     }
 
     private struct Author: Decodable {

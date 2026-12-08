@@ -54,6 +54,18 @@ import Testing
         #expect(book.coverURL?.absoluteString.hasPrefix("https://covers.openlibrary.org/b/id/") == true)
     }
 
+    /// Some editions only have a placeholder cover (-1); the work has real ones.
+    @Test func isbnLookupFallsBackToTheWorkForTheCover() async throws {
+        let ol = client([
+            StubURL.olEdition: .fixture("ol-edition-no-cover.json"),
+            StubURL.olWork: .fixture("ol-work-project-hail-mary.json"),
+            StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+        ])
+        let book = try #require(try await ol.lookup(isbn13: "9780593135204").first)
+        #expect(book.coverURL?.absoluteString == "https://covers.openlibrary.org/b/id/11200092-M.jpg")
+        #expect(book.author == "Andy Weir")
+    }
+
     @Test func isbnLookupFallsBackToTheWorkForAuthors() async throws {
         let ol = client([
             StubURL.olEdition: .fixture("ol-edition-no-authors.json"),
