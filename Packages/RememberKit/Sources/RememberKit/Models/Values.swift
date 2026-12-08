@@ -61,6 +61,8 @@ public enum BookSource: Hashable, Sendable {
     case googleBooks
     case manual
     case metron
+    /// The Grand Comics Database, for a trade only it knew.
+    case gcd
     case unknown(String)
 
     public init(rawString: String) {
@@ -69,6 +71,7 @@ public enum BookSource: Hashable, Sendable {
         case "googlebooks": self = .googleBooks
         case "manual": self = .manual
         case "metron": self = .metron
+        case "gcd": self = .gcd
         default: self = .unknown(rawString)
         }
     }
@@ -79,6 +82,7 @@ public enum BookSource: Hashable, Sendable {
         case .googleBooks: "googlebooks"
         case .manual: "manual"
         case .metron: "metron"
+        case .gcd: "gcd"
         case .unknown(let s): s
         }
     }

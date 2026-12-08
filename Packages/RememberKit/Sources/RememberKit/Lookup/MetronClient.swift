@@ -37,6 +37,42 @@ public struct MetronClient: Sendable {
         return found
     }
 
+    /// The issues whose UPC starts with these 12 digits, for a comic whose
+    /// add-on didn't read. List data only (no writers), newest store date
+    /// first, at most 10. Metron lists a run oldest first, 100 a page, so for
+    /// a longer run the last page is read too: never more than 2 requests.
+    public func issues(upcPrefix: String) async throws -> [IssueCandidate] {
+        let headers = try authHeaders()
+        func page(_ number: Int?) -> URL {
+            var items = [URLQueryItem(name: "upc_starts_with", value: upcPrefix)]
+            if let number { items.insert(URLQueryItem(name: "page", value: String(number)), at: 0) }
+            return queryURL("\(Self.base)/issue/", items)
+        }
+        let first = try decode(Page<ListIssue>.self, from: try await fetch(page(nil), headers))
+        var items = first.results
+        if first.next != nil, let count = first.count {
+            let last = (count + 99) / 100
+            if last >= 2 {
+                items += try decode(Page<ListIssue>.self, from: try await fetch(page(last), headers)).results
+            }
+        }
+        return items
+            .sorted { ($0.store_date ?? "") > ($1.store_date ?? "") }
+            .prefix(10)
+            .map { item in
+                IssueCandidate(
+                    metronID: item.id,
+                    label: item.number,
+                    series: SeriesCandidate(metronID: item.series.id, name: Self.withoutYear(item.series.name),
+                                            startYear: item.series.year_began, publisher: nil, issueCount: nil),
+                    coverURL: item.image.flatMap(URL.init(string:)),
+                    writers: "",
+                    coverDay: item.cover_date,
+                    storeDay: item.store_date
+                )
+            }
+    }
+
     private func issue(id: Int, headers: [String: String]) async throws -> IssueCandidate {
         let url = URL(string: "\(Self.base)/issue/\(id)/")!
         let detail = try decode(IssueDetail.self, from: try await fetch(url, headers))
@@ -55,15 +91,33 @@ public struct MetronClient: Sendable {
 
     // MARK: Series
 
-    /// Up to 10 series. The display name's trailing " (2024)" is removed.
+    /// Series matching every word, first page only (up to 100). The display
+    /// name's trailing " (2024)" is removed.
     public func series(name: String) async throws -> [SeriesCandidate] {
         let headers = try authHeaders()
         let url = queryURL("\(Self.base)/series/", [URLQueryItem(name: "name", value: name)])
         let page = try decode(Page<SeriesListItem>.self, from: try await fetch(url, headers))
-        return page.results.prefix(10).map {
+        return page.results.map {
             SeriesCandidate(metronID: $0.id, name: Self.withoutYear($0.series),
                             startYear: $0.year_began, publisher: nil, issueCount: $0.issue_count)
         }
+    }
+
+    /// A forgiving search: `SeriesSearch`'s queries one at a time, stopping
+    /// once there are enough, then ranked. Only the first query's failure is
+    /// thrown; a later one just ends the search.
+    public func searchSeries(_ text: String) async throws -> [SeriesCandidate] {
+        var found: [SeriesCandidate] = []
+        for (index, query) in SeriesSearch.queries(for: text).enumerated() {
+            do {
+                found += try await series(name: query)
+            } catch {
+                if index == 0 { throw error }
+                break
+            }
+            if Set(found.map(\.metronID)).count >= SeriesSearch.enough { break }
+        }
+        return SeriesSearch.rank(found, for: text)
     }
 
     public func seriesDetail(id: Int) async throws -> SeriesCandidate {
@@ -154,11 +208,27 @@ public struct MetronClient: Sendable {
     // MARK: Response shapes
 
     private struct Page<T: Decodable>: Decodable {
+        let count: Int?
         let next: String?
         let results: [T]
     }
 
     private struct Ref: Decodable { let id: Int }
+
+    /// An issue in a list: no credits or publisher.
+    private struct ListIssue: Decodable {
+        struct Series: Decodable {
+            let id: Int
+            let name: String
+            let year_began: Int?
+        }
+        let id: Int
+        let number: String
+        let series: Series
+        let cover_date: String?
+        let store_date: String?
+        let image: String?
+    }
 
     struct Named: Decodable { let name: String }
 

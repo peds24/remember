@@ -149,4 +149,31 @@ final class MetronChecks: RememberUITestCase {
         add.click()
         XCTAssert(window.staticTexts["Write about #1 now?"].waitForExistence(timeout: 15), "no 'Write about #1 now?'")
     }
+
+    /// GCD finds a DC trade by ISBN: its real title, what it collects, and
+    /// the comic choice already on. Uses up to 2 of GCD's 30 requests an hour.
+    @MainActor func testGCDTradeByISBN() {
+        openWindow()
+        bar("add 9781799501176")
+        let result = window.buttons.matching(NSPredicate(format: "label CONTAINS 'Gargoyle of Gotham'")).firstMatch
+        XCTAssert(result.waitForExistence(timeout: 30), "no result for the trade's ISBN")
+        XCTAssert(result.label.contains("Collects"), "no Collects line: \(result.label)")
+        shot("GCD trade result")
+        result.click()
+        let comic = window.checkBoxes["Comic (collected edition)"]
+        XCTAssert(comic.waitForExistence(timeout: 5), "no unit step")
+        XCTAssertEqual(comic.value as? Int, 1, "the comic choice isn't on")
+    }
+
+    /// A typo still finds the series, closest first.
+    @MainActor func testTypoSearch() {
+        openWindow()
+        bar("add absolute batmn")
+        let series = window.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Absolute Batman'")).firstMatch
+        XCTAssert(series.waitForExistence(timeout: 30), "Absolute Batman isn't in the results")
+        // The first row under "Series" is the closest match.
+        let rows = window.groups["searchResults"].buttons.allElementsBoundByIndex
+        XCTAssert(rows.first?.label.hasPrefix("Absolute Batman") == true, "first: \(rows.first?.label ?? "none")")
+        shot("Typo search")
+    }
 }

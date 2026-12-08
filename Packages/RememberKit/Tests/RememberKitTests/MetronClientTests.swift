@@ -125,4 +125,67 @@ import Testing
         await #expect(throws: LookupError.decoding) { try await client(stub).issueList(seriesID: 7702) }
         #expect(await stub.calls.count == 1)
     }
+
+    // MARK: Forgiving search
+
+    @Test func aTypoFallsBackToFewerWords() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronSeriesSearch("absolute batmn"): .fixture("metron-upc-empty.json"),
+            StubURL.metronSeriesSearch("absolute"): .fixture("metron-series-search-absolute-batman.json"),
+            StubURL.metronSeriesSearch("batmn"): .fixture("metron-upc-empty.json"),
+        ])
+        let found = try await MetronClient(http: stub, credentials: login).searchSeries("absolute batmn")
+        #expect(found.first?.name == "Absolute Batman")
+        #expect(await stub.calls.count == 3)
+    }
+
+    @Test func aOneWordTypoUsesItsPrefix() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronSeriesSearch("batmn"): .fixture("metron-upc-empty.json"),
+            StubURL.metronSeriesSearch("batm"): .fixture("metron-series-search-absolute-batman.json"),
+        ])
+        let found = try await MetronClient(http: stub, credentials: login).searchSeries("batmn")
+        #expect(!found.isEmpty)
+        #expect(await stub.calls.count == 2)
+    }
+
+    @Test func enoughResultsStopEarly() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronSeriesSearch("batman beyond"): .fixture("metron-series-search-batman-many.json"),
+        ])
+        let found = try await MetronClient(http: stub, credentials: login).searchSeries("batman beyond")
+        #expect(found.first?.name == "Batman Beyond")
+        #expect(await stub.calls.count == 1)
+    }
+
+    @Test func onlyTheFirstQueryCanFail() async {
+        let stub = StubHTTPClient([StubURL.metronSeriesSearch("batmn"): .error(.badStatus(429))])
+        await #expect(throws: LookupError.self) {
+            try await MetronClient(http: stub, credentials: login).searchSeries("batmn")
+        }
+    }
+
+    // MARK: By the 12 digits
+
+    @Test func aPrefixReadsTheListOnly() async throws {
+        let stub = StubHTTPClient([StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-page1.json")])
+        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
+        #expect(issues.map(\.label) == ["3", "2", "1"])
+        #expect(issues.allSatisfy { $0.series.metronID == 7700 && $0.writers.isEmpty })
+        #expect(await stub.calls.count == 1)
+    }
+
+    /// Metron lists a run oldest first, so for a long run the newest are on
+    /// the last page: page 1 for the count, then the last page.
+    @Test func aLongRunReadsTheLastPage() async throws {
+        let stub = StubHTTPClient([
+            StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-many-p1.json"),
+            StubURL.metronUPCPrefixPage3: .fixture("metron-upc-prefix-many-p3.json"),
+        ])
+        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
+        #expect(issues.count == 10)
+        #expect(issues.first?.storeDay == "2026-12-15")
+        #expect(await stub.calls.count == 2)
+    }
+
 }

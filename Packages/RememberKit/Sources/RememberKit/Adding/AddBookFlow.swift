@@ -63,6 +63,26 @@ public final class AddBookFlow {
     public private(set) var wroteIssue = false
     /// The issue-list refresh started after saving a series.
     public private(set) var refreshTask: Task<Void, Never>?
+    /// What I picked last, for the heading while it saves.
+    private var pickedTitle: String?
+
+    /// "Add “Project Hail Mary”" once I've picked something, never the ISBN
+    /// or barcode I searched for; just "Add" before that.
+    public var heading: String {
+        let title: String? = switch state {
+        case .chooseUnit(let candidate): candidate.title
+        case .duplicate(_, let pick): pick.title
+        case .askWrite(let book): book.title
+        case .askIssue(_, let issue): "\(issue.series.name) #\(issue.label)"
+        case .saving: pickedTitle
+        default: nil
+        }
+        return title.map { "Add “\($0)”" } ?? "Add"
+    }
+
+    /// After "Not now" on a series added from an issue: waits for the issue
+    /// list, then counts the issues before it as read.
+    public private(set) var startingPointTask: Task<Void, Never>?
     /// True when this add came from the scanner, so the book is in my hand
     /// and a photo of its cover can be offered.
     public var fromScan = false
@@ -122,12 +142,14 @@ public final class AddBookFlow {
     // MARK: Picking
 
     public func pick(_ candidate: BookCandidate) {
+        pickedTitle = candidate.title
         origin = .results
         checkBook(candidate)
     }
 
     public func pick(series: SeriesCandidate) async {
         guard case .results = state else { return }
+        pickedTitle = series.name
         origin = .results
         if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
             state = .duplicate(match, .series(series))
@@ -138,6 +160,7 @@ public final class AddBookFlow {
 
     public func pick(issue: IssueCandidate) async {
         guard case .results = state else { return }
+        pickedTitle = "\(issue.series.name) #\(issue.label)"
         origin = .results
         let series = issue.series
         if let match = check({ try library.duplicate(ofSeriesNamed: series.name, metronID: series.metronID) }) {
@@ -285,7 +308,26 @@ public final class AddBookFlow {
                 state = .done(.book(book.id))
             case .notNow:
                 state = .done(.book(book.id))
+                startAt(issue, on: book)
             }
+        }
+    }
+
+    /// Adding a newer issue means I've read everything before it, so the
+    /// series starts at that issue: a mark goes on the issue before it, once
+    /// the issue list is in. Nothing for the first issue, or when the list
+    /// doesn't have it.
+    private func startAt(_ issue: IssueCandidate, on book: Book) {
+        let refresh = refreshTask
+        let library = library
+        startingPointTask = Task { @MainActor in
+            await refresh?.value
+            guard let list = book.issues, let reading = book.openReading,
+                  book.currentStop(in: reading) == nil,
+                  let position = list.position(ofMetronID: issue.metronID) ?? list.position(ofLabel: issue.label),
+                  position > 1 else { return }
+            let before = list.items[position - 2]
+            _ = try? library.addMark(on: book, value: nil, label: before.label)
         }
     }
 
@@ -391,6 +433,18 @@ public final class AddBookFlow {
 
     private static func message(_ error: any Error) -> String {
         (error as? LibraryError)?.errorDescription ?? error.localizedDescription
+    }
+}
+
+extension AddBookFlow.Pick {
+    /// The name the heading shows for it.
+    var title: String {
+        switch self {
+        case .book(let candidate): candidate.title
+        case .series(let series): series.name
+        case .issue(let issue): "\(issue.series.name) #\(issue.label)"
+        case .manualSeries(let name, _): name
+        }
     }
 }
 

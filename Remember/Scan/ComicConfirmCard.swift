@@ -38,16 +38,16 @@ struct ComicConfirmCard: View {
                 }
             }
         }
-        .task {
+        // The first lookup is started by the scanner when it makes the card.
+        .onAppear {
             if model.addOn.isEmpty { addOnFocused = true }
-            await model.lookUp()
         }
     }
 
     @ViewBuilder private var result: some View {
         switch model.state {
         case .needsAddOn:
-            Text("Type the 5 digits printed above the small barcode on the right.")
+            Text(ComicConfirmModel.addOnHint)
                 .foregroundStyle(Color.rememberSecondaryText)
         case .lookingUp:
             HStack {

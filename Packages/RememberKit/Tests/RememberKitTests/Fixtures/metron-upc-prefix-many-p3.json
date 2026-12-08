@@ -1,0 +1,808 @@
+{
+ "_note": "Hand-written in the shape of Metron's issue list (upc_starts_with), with made-up IDs. Pedro's live check confirms whether real list items carry series.id.",
+ "count": 250,
+ "next": null,
+ "previous": "https://metron.cloud/api/issue/?page=2&upc_starts_with=761941385846",
+ "results": [
+  {
+   "id": 152201,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "201",
+   "issue": "Absolute Batman (2024) #201",
+   "cover_date": "2026-02-01",
+   "store_date": "2026-02-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152202,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "202",
+   "issue": "Absolute Batman (2024) #202",
+   "cover_date": "2026-03-01",
+   "store_date": "2026-03-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152203,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "203",
+   "issue": "Absolute Batman (2024) #203",
+   "cover_date": "2026-04-01",
+   "store_date": "2026-04-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152204,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "204",
+   "issue": "Absolute Batman (2024) #204",
+   "cover_date": "2026-05-01",
+   "store_date": "2026-05-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152205,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "205",
+   "issue": "Absolute Batman (2024) #205",
+   "cover_date": "2026-06-01",
+   "store_date": "2026-06-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152206,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "206",
+   "issue": "Absolute Batman (2024) #206",
+   "cover_date": "2026-07-01",
+   "store_date": "2026-07-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152207,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "207",
+   "issue": "Absolute Batman (2024) #207",
+   "cover_date": "2026-08-01",
+   "store_date": "2026-08-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152208,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "208",
+   "issue": "Absolute Batman (2024) #208",
+   "cover_date": "2026-09-01",
+   "store_date": "2026-09-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152209,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "209",
+   "issue": "Absolute Batman (2024) #209",
+   "cover_date": "2026-10-01",
+   "store_date": "2026-10-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152210,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "210",
+   "issue": "Absolute Batman (2024) #210",
+   "cover_date": "2026-11-01",
+   "store_date": "2026-11-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152211,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "211",
+   "issue": "Absolute Batman (2024) #211",
+   "cover_date": "2026-12-01",
+   "store_date": "2026-12-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152212,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "212",
+   "issue": "Absolute Batman (2024) #212",
+   "cover_date": "2026-01-01",
+   "store_date": "2026-01-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152213,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "213",
+   "issue": "Absolute Batman (2024) #213",
+   "cover_date": "2026-02-01",
+   "store_date": "2026-02-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152214,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "214",
+   "issue": "Absolute Batman (2024) #214",
+   "cover_date": "2026-03-01",
+   "store_date": "2026-03-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152215,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "215",
+   "issue": "Absolute Batman (2024) #215",
+   "cover_date": "2026-04-01",
+   "store_date": "2026-04-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152216,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "216",
+   "issue": "Absolute Batman (2024) #216",
+   "cover_date": "2026-05-01",
+   "store_date": "2026-05-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152217,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "217",
+   "issue": "Absolute Batman (2024) #217",
+   "cover_date": "2026-06-01",
+   "store_date": "2026-06-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152218,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "218",
+   "issue": "Absolute Batman (2024) #218",
+   "cover_date": "2026-07-01",
+   "store_date": "2026-07-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152219,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "219",
+   "issue": "Absolute Batman (2024) #219",
+   "cover_date": "2026-08-01",
+   "store_date": "2026-08-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152220,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "220",
+   "issue": "Absolute Batman (2024) #220",
+   "cover_date": "2026-09-01",
+   "store_date": "2026-09-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152221,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "221",
+   "issue": "Absolute Batman (2024) #221",
+   "cover_date": "2026-10-01",
+   "store_date": "2026-10-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152222,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "222",
+   "issue": "Absolute Batman (2024) #222",
+   "cover_date": "2026-11-01",
+   "store_date": "2026-11-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152223,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "223",
+   "issue": "Absolute Batman (2024) #223",
+   "cover_date": "2026-12-01",
+   "store_date": "2026-12-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152224,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "224",
+   "issue": "Absolute Batman (2024) #224",
+   "cover_date": "2026-01-01",
+   "store_date": "2026-01-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152225,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "225",
+   "issue": "Absolute Batman (2024) #225",
+   "cover_date": "2026-02-01",
+   "store_date": "2026-02-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152226,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "226",
+   "issue": "Absolute Batman (2024) #226",
+   "cover_date": "2026-03-01",
+   "store_date": "2026-03-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152227,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "227",
+   "issue": "Absolute Batman (2024) #227",
+   "cover_date": "2026-04-01",
+   "store_date": "2026-04-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152228,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "228",
+   "issue": "Absolute Batman (2024) #228",
+   "cover_date": "2026-05-01",
+   "store_date": "2026-05-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152229,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "229",
+   "issue": "Absolute Batman (2024) #229",
+   "cover_date": "2026-06-01",
+   "store_date": "2026-06-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152230,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "230",
+   "issue": "Absolute Batman (2024) #230",
+   "cover_date": "2026-07-01",
+   "store_date": "2026-07-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152231,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "231",
+   "issue": "Absolute Batman (2024) #231",
+   "cover_date": "2026-08-01",
+   "store_date": "2026-08-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152232,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "232",
+   "issue": "Absolute Batman (2024) #232",
+   "cover_date": "2026-09-01",
+   "store_date": "2026-09-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152233,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "233",
+   "issue": "Absolute Batman (2024) #233",
+   "cover_date": "2026-10-01",
+   "store_date": "2026-10-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152234,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "234",
+   "issue": "Absolute Batman (2024) #234",
+   "cover_date": "2026-11-01",
+   "store_date": "2026-11-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152235,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "235",
+   "issue": "Absolute Batman (2024) #235",
+   "cover_date": "2026-12-01",
+   "store_date": "2026-12-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152236,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "236",
+   "issue": "Absolute Batman (2024) #236",
+   "cover_date": "2026-01-01",
+   "store_date": "2026-01-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152237,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "237",
+   "issue": "Absolute Batman (2024) #237",
+   "cover_date": "2026-02-01",
+   "store_date": "2026-02-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152238,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "238",
+   "issue": "Absolute Batman (2024) #238",
+   "cover_date": "2026-03-01",
+   "store_date": "2026-03-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152239,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "239",
+   "issue": "Absolute Batman (2024) #239",
+   "cover_date": "2026-04-01",
+   "store_date": "2026-04-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152240,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "240",
+   "issue": "Absolute Batman (2024) #240",
+   "cover_date": "2026-05-01",
+   "store_date": "2026-05-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152241,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "241",
+   "issue": "Absolute Batman (2024) #241",
+   "cover_date": "2026-06-01",
+   "store_date": "2026-06-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152242,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "242",
+   "issue": "Absolute Batman (2024) #242",
+   "cover_date": "2026-07-01",
+   "store_date": "2026-07-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152243,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "243",
+   "issue": "Absolute Batman (2024) #243",
+   "cover_date": "2026-08-01",
+   "store_date": "2026-08-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152244,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "244",
+   "issue": "Absolute Batman (2024) #244",
+   "cover_date": "2026-09-01",
+   "store_date": "2026-09-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152245,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "245",
+   "issue": "Absolute Batman (2024) #245",
+   "cover_date": "2026-10-01",
+   "store_date": "2026-10-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152246,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "246",
+   "issue": "Absolute Batman (2024) #246",
+   "cover_date": "2026-11-01",
+   "store_date": "2026-11-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152247,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "247",
+   "issue": "Absolute Batman (2024) #247",
+   "cover_date": "2026-12-01",
+   "store_date": "2026-12-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152248,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "248",
+   "issue": "Absolute Batman (2024) #248",
+   "cover_date": "2026-01-01",
+   "store_date": "2026-01-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152249,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "249",
+   "issue": "Absolute Batman (2024) #249",
+   "cover_date": "2026-02-01",
+   "store_date": "2026-02-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 152250,
+   "series": {
+    "id": 7700,
+    "name": "Absolute Batman",
+    "volume": 1,
+    "year_began": 2024
+   },
+   "number": "250",
+   "issue": "Absolute Batman (2024) #250",
+   "cover_date": "2026-03-01",
+   "store_date": "2026-03-15",
+   "image": null,
+   "cover_hash": "",
+   "modified": "2025-01-01T00:00:00-05:00"
+  }
+ ]
+}

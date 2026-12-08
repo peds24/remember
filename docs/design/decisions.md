@@ -286,6 +286,21 @@ I want the cover of the copy I own, not whichever edition Open Library shows fir
 ### Add by hand is the fallback, not the next step
 On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
 
+### Small calls in the GCD and search change
+Claude made these while designing and building. I haven't gone through them one by one yet, so any of them can still change:
+- A trade's title gets " Vol. N" when GCD numbers it, so Vol. 1 and Vol. 2 don't look like duplicates.
+- A trade keeps Open Library's or Google's ID when they know it. Only a trade GCD alone found is saved as "gcd".
+- GCD gets the official ISBN hyphens, then one more try with the publisher part a digit longer, since DC prints some that way. A miss costs 2 of GCD's 30 an hour.
+- GCD gets at most 1 second more than the book lookup, so novels don't wait on it.
+- A title search sends Metron at most 3 queries.
+- 12 digits, typed or from a scan with no add-on, list the newest 10 issues of that run, from at most 2 pages.
+
+### The add screen names the book, not the number
+After I pick a result, the add screen's heading says "Add “Neuromancer”", or "Add “Absolute Batman #1”" for an issue. It never shows the ISBN or barcode I searched with, since I know books by their titles. Before I've picked anything it just says "Add".
+
+### Adding a newer issue starts the series there
+If I add a series from issue #2 and pick "Not now", I've read everything before it. So #1 counts as read and the series shows #2 as next, instead of starting me at #1. "Write about #2" and "Just mark it read" already put me at #2.
+
 ### The camera preview is mirrored
 The scanner and the cover photo show the camera like a mirror, so when I move the book left it moves left on screen. That makes lining it up in the box easier. Only the preview is flipped. What gets read and saved isn't.
 
@@ -305,4 +320,5 @@ Metron stays for barcodes, issue lists, and covers. The Grand Comics Database co
 - **Quarantine in the cask.** Since it's not notarized, should the brew cask clear the quarantine flag so it opens without the System Settings step? Easier, but it skips a security check for people installing it.
 - **A new issue that's not in the saved list yet.** If I type an issue the saved Metron list doesn't have yet (it's a day old, say), it goes by its printed number until the list refreshes. When the list has a #0 or annuals, that number can land behind the issue I already read, so the series shows the older issue until the refresh. Options: keep it, put it right after the last lower issue in the list, or refresh the list as soon as I type one it doesn't have.
 - **The "Next" line on a stopped series.** Right now the series overview only shows "Next: #16 · out now" while I'm reading it. Showing it on a stopped series too could help me decide whether to pick it back up.
+- **Linking a trade to its series.** When I add a trade that GCD says collects #1-4 of a series I'm reading, should Remember offer to mark those issues read on that series? Left out of the GCD change.
 - **Dock click with the window minimized.** A minimized main window doesn't count as open, so clicking the Dock icon shows the command bar instead of bringing the window back. Keep it, or bring the window back?

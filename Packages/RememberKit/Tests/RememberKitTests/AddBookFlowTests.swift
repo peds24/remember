@@ -227,15 +227,13 @@ import Testing
         #expect(entry.progressValue == 1)
     }
 
-    @Test func twelveDigitsShowsBothIssues() async throws {
+    @Test func twelveDigitsShowsEveryIssueInTheRun() async throws {
         let (flow, _) = flow("761941387413", [
-            StubURL.metronUPC("761941387413"): .fixture("metron-upc-12-digit.json"),
-            StubURL.metronIssue(152001): .fixture("metron-issue-152001.json"),
-            StubURL.metronIssue(152099): .fixture("metron-issue-152099.json"),
+            StubURL.metronUPCPrefix("761941387413"): .fixture("metron-upc-prefix-page1.json"),
         ])
         await flow.start()
         guard case .results = flow.state else { Issue.record("expected .results"); return }
-        #expect(flow.results.issues.count == 2)
+        #expect(flow.results.issues.count == 3)
     }
 
     @Test func aSeriesPickAsksToWriteAndStartsTheRefresh() async throws {
@@ -493,4 +491,73 @@ import Testing
         let (flow, _) = await addedWithNoCover(fromScan: false)
         #expect(!flow.offersCoverPhoto)
     }
+
+    // MARK: Starting at the issue I added
+
+    static func issue(_ number: Int) -> IssueCandidate {
+        IssueCandidate(metronID: 152000 + number, label: "\(number)", series: issueOne.series,
+                       coverURL: URL(string: coverURL), writers: "", coverDay: nil, storeDay: nil)
+    }
+
+    private func addedFromIssue(_ number: Int, answer: AddBookFlow.IssueAnswer) async throws -> Book {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issue(number))
+        await flow.refreshTask?.value
+        guard case .askIssue(let bookID, _) = flow.state else { throw TestFailure("expected .askIssue") }
+        flow.answerIssue(answer)
+        await flow.startingPointTask?.value
+        return try #require(try library.book(id: bookID))
+    }
+
+    @Test func notNowOnANewerIssueCountsTheEarlierOnesAsRead() async throws {
+        let book = try await addedFromIssue(2, answer: .notNow)
+        let reading = try #require(book.openReading)
+        #expect(book.currentStop(in: reading)?.value == 1)
+        #expect(book.issues?.next(after: book.currentStop(in: reading)?.value)?.label == "2")
+    }
+
+    @Test func notNowOnTheFirstIssueAddsNothing() async throws {
+        let book = try await addedFromIssue(1, answer: .notNow)
+        #expect(book.allEntriesByDate.isEmpty)
+    }
+
+    @Test func markingANewerIssueReadStillStopsThere() async throws {
+        let book = try await addedFromIssue(3, answer: .markRead)
+        let reading = try #require(book.openReading)
+        #expect(book.currentStop(in: reading)?.value == 3)
+    }
+
+    // MARK: The heading names the book, not the number
+
+    @Test func theHeadingShowsThePickedTitleNotTheISBN() async throws {
+        let (flow, _) = flow("9780593135204", [
+            StubURL.olEdition: .fixture("ol-edition-9780593135204.json"),
+            StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+        ])
+        await flow.start()
+        #expect(flow.heading == "Add")
+        flow.pick(flow.results.books[0])
+        guard case .chooseUnit = flow.state else { Issue.record("expected .chooseUnit"); return }
+        #expect(flow.heading == "Add “Project Hail Mary”")
+    }
+
+    @Test func theHeadingForAnIssueNamesTheSeriesAndNumber() async throws {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        await flow.refreshTask?.value
+        #expect(flow.heading == "Add “Absolute Batman #1”")
+    }
+
+    @Test func theHeadingByHandUsesTheTypedTitle() {
+        let (flow, _) = flow("9780593135204", [:])
+        flow.openManualForm()
+        #expect(flow.heading == "Add")
+        flow.submitManual(title: "Neuromancer", author: "William Gibson", pageCount: 271)
+        #expect(flow.heading == "Add “Neuromancer”")
+    }
+}
+
+struct TestFailure: Error {
+    let message: String
+    init(_ message: String) { self.message = message }
 }

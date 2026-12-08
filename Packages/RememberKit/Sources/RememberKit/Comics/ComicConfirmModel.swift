@@ -30,24 +30,36 @@ public final class ComicConfirmModel {
         self.lookup = lookup
     }
 
+    public static let addOnHint = "Type the 5 digits printed above the small barcode on the right."
+
     /// The code as typed after `add`: the UPC plus the add-on.
     public var query: String { upc + addOn }
 
-    /// Looks up the full code. Does nothing until it's 12 + 5 digits.
+    /// Looks up the full code, or the 12 digits alone when the add-on is
+    /// empty (Metron then lists that run's issues). A partly typed add-on
+    /// waits.
     public func lookUp() async {
-        guard let code = UPC.normalize(query), code.count == 17 else {
+        let wanted = addOn.isEmpty ? 12 : 17
+        guard let code = UPC.normalize(query), code.count == wanted else {
             state = .needsAddOn
             return
         }
         state = .lookingUp
+        // Each lookup gets its own number, so only the newest one's answer
+        // counts, whatever order they come back in.
+        generation += 1
         let asked = generation
         let found = await lookup.lookup(code)
-        guard asked == generation else { return }
+        // The card's view task is cancelled when the card redraws. A
+        // cancelled lookup's error isn't a Metron problem, so it's dropped.
+        guard asked == generation, !Task.isCancelled else { return }
         if let problem = found.metronProblem {
             state = .problem(problem.userMessage(forUPC: true))
         } else {
             switch found.issues.count {
-            case 0: state = .problem("Nothing found.")
+            case 0:
+                // With no add-on, typing it is the way to a match.
+                state = .problem(addOn.isEmpty ? "Nothing found. \(Self.addOnHint)" : "Nothing found.")
             case 1: state = .one(found.issues[0])
             default: state = .several(found.issues)
             }

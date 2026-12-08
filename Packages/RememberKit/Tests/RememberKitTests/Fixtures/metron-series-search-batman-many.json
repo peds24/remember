@@ -1,0 +1,104 @@
+{
+ "_note": "Hand-written in the shape of Metron's series list, with 12 made-up series, to test that a search stops once it has 10 or more.",
+ "count": 12,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 8000,
+   "series": "Batman Beyond (2010)",
+   "year_began": 2010,
+   "volume": 1,
+   "issue_count": 10,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8001,
+   "series": "Batman Inc. (2011)",
+   "year_began": 2011,
+   "volume": 1,
+   "issue_count": 11,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8002,
+   "series": "Batman Eternal (2012)",
+   "year_began": 2012,
+   "volume": 1,
+   "issue_count": 12,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8003,
+   "series": "Batman Black and White (2013)",
+   "year_began": 2013,
+   "volume": 1,
+   "issue_count": 13,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8004,
+   "series": "Batman Adventures (2014)",
+   "year_began": 2014,
+   "volume": 1,
+   "issue_count": 14,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8005,
+   "series": "Batman Confidential (2015)",
+   "year_began": 2015,
+   "volume": 1,
+   "issue_count": 15,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8006,
+   "series": "Batman Incorporated (2016)",
+   "year_began": 2016,
+   "volume": 1,
+   "issue_count": 16,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8007,
+   "series": "Batman Unseen (2017)",
+   "year_began": 2017,
+   "volume": 1,
+   "issue_count": 17,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8008,
+   "series": "Batman Gotham Knights (2018)",
+   "year_began": 2018,
+   "volume": 1,
+   "issue_count": 18,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8009,
+   "series": "Batman Day of the Dead (2019)",
+   "year_began": 2019,
+   "volume": 1,
+   "issue_count": 19,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8010,
+   "series": "Batman Off-World (2020)",
+   "year_began": 2020,
+   "volume": 1,
+   "issue_count": 20,
+   "modified": "2025-01-01T00:00:00-05:00"
+  },
+  {
+   "id": 8011,
+   "series": "Batman Dark Patterns (2021)",
+   "year_began": 2021,
+   "volume": 1,
+   "issue_count": 21,
+   "modified": "2025-01-01T00:00:00-05:00"
+  }
+ ]
+}
