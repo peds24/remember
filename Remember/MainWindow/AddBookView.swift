@@ -95,7 +95,7 @@ private struct AddFlowContent: View {
                             .accessibilityIdentifier("addSearchField")
                             .onSubmit { search(text) }
                     } else {
-                        Text("Add “\(flow.query)”").font(.literata(size: 22))
+                        Text(flow.heading).font(.literata(size: 22))
                     }
                     Spacer()
                     // Esc may have nothing focused to reach, so every step

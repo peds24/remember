@@ -526,6 +526,35 @@ import Testing
         let reading = try #require(book.openReading)
         #expect(book.currentStop(in: reading)?.value == 3)
     }
+
+    // MARK: The heading names the book, not the number
+
+    @Test func theHeadingShowsThePickedTitleNotTheISBN() async throws {
+        let (flow, _) = flow("9780593135204", [
+            StubURL.olEdition: .fixture("ol-edition-9780593135204.json"),
+            StubURL.olAuthor: .fixture("ol-author-andy-weir.json"),
+        ])
+        await flow.start()
+        #expect(flow.heading == "Add")
+        flow.pick(flow.results.books[0])
+        guard case .chooseUnit = flow.state else { Issue.record("expected .chooseUnit"); return }
+        #expect(flow.heading == "Add “Project Hail Mary”")
+    }
+
+    @Test func theHeadingForAnIssueNamesTheSeriesAndNumber() async throws {
+        let (flow, _) = flow(Self.upc, pickedIssueRoutes)
+        await flow.start(picking: Self.issueOne)
+        await flow.refreshTask?.value
+        #expect(flow.heading == "Add “Absolute Batman #1”")
+    }
+
+    @Test func theHeadingByHandUsesTheTypedTitle() {
+        let (flow, _) = flow("9780593135204", [:])
+        flow.openManualForm()
+        #expect(flow.heading == "Add")
+        flow.submitManual(title: "Neuromancer", author: "William Gibson", pageCount: 271)
+        #expect(flow.heading == "Add “Neuromancer”")
+    }
 }
 
 struct TestFailure: Error {

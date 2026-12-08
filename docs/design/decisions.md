@@ -295,6 +295,9 @@ Claude made these while designing and building. I haven't gone through them one 
 - A title search sends Metron at most 3 queries.
 - 12 digits, typed or from a scan with no add-on, list the newest 10 issues of that run, from at most 2 pages.
 
+### The add screen names the book, not the number
+After I pick a result, the add screen's heading says "Add “Neuromancer”", or "Add “Absolute Batman #1”" for an issue. It never shows the ISBN or barcode I searched with, since I know books by their titles. Before I've picked anything it just says "Add".
+
 ### Adding a newer issue starts the series there
 If I add a series from issue #2 and pick "Not now", I've read everything before it. So #1 counts as read and the series shows #2 as next, instead of starting me at #1. "Write about #2" and "Just mark it read" already put me at #2.
 
