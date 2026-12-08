@@ -175,25 +175,17 @@ import Testing
         #expect(await stub.calls.count == 1)
     }
 
-    @Test func aPrefixReadsAtMostTwoPagesAndKeepsTheNewestTen() async throws {
+    /// Metron lists a run oldest first, so for a long run the newest are on
+    /// the last page: page 1 for the count, then the last page.
+    @Test func aLongRunReadsTheLastPage() async throws {
         let stub = StubHTTPClient([
             StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-many-p1.json"),
-            StubURL.metronUPCPrefixPage2: .fixture("metron-upc-prefix-many-p2.json"),
+            StubURL.metronUPCPrefixPage3: .fixture("metron-upc-prefix-many-p3.json"),
         ])
         let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
         #expect(issues.count == 10)
-        #expect(issues.first?.storeDay == "2025-12-01")
+        #expect(issues.first?.storeDay == "2026-12-15")
         #expect(await stub.calls.count == 2)
     }
 
-    @Test func missingSeriesIDsComeFromOneDetail() async throws {
-        let stub = StubHTTPClient([
-            StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-no-series-id.json"),
-            StubURL.metronIssue(152002): .fixture("metron-issue-152001.json"),
-        ])
-        let issues = try await MetronClient(http: stub, credentials: login).issues(upcPrefix: "761941385846")
-        #expect(issues.count == 2)
-        #expect(issues.allSatisfy { $0.series.metronID == 7700 })
-        #expect(await stub.calls.count == 2)
-    }
 }

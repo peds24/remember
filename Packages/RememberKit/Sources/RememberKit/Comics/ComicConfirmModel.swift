@@ -30,6 +30,8 @@ public final class ComicConfirmModel {
         self.lookup = lookup
     }
 
+    public static let addOnHint = "Type the 5 digits printed above the small barcode on the right."
+
     /// The code as typed after `add`: the UPC plus the add-on.
     public var query: String { upc + addOn }
 
@@ -50,7 +52,9 @@ public final class ComicConfirmModel {
             state = .problem(problem.userMessage(forUPC: true))
         } else {
             switch found.issues.count {
-            case 0: state = .problem("Nothing found.")
+            case 0:
+                // With no add-on, typing it is the way to a match.
+                state = .problem(addOn.isEmpty ? "Nothing found. \(Self.addOnHint)" : "Nothing found.")
             case 1: state = .one(found.issues[0])
             default: state = .several(found.issues)
             }

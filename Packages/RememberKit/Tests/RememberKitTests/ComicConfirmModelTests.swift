@@ -68,4 +68,10 @@ import Testing
         model.addOn = "0141"
         #expect(model.state == .needsAddOn)
     }
+
+    @Test func noAddOnAndNothingFoundAsksForTheDigits() async {
+        let (model, _) = model([StubURL.metronUPCPrefix(Self.upc): .fixture("metron-upc-empty.json")], addOn: nil)
+        await model.lookUp()
+        #expect(model.state == .problem("Nothing found. Type the 5 digits printed above the small barcode on the right."))
+    }
 }

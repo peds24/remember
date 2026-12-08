@@ -286,6 +286,15 @@ I want the cover of the copy I own, not whichever edition Open Library shows fir
 ### Add by hand is the fallback, not the next step
 On the add screen, "Add by hand" sat right under the last result, so it looked like the next step for that book. Now the results sit in their own box. When there are results, a small "Not in the list? Add it by hand" comes after the box. When nothing's found (or the lookup failed), it's a plain "Add by hand" button. Before I've searched for anything, it isn't there.
 
+### Small calls in the GCD and search change
+Claude made these while designing and building, and I'm fine with them:
+- A trade's title gets " Vol. N" when GCD numbers it, so Vol. 1 and Vol. 2 don't look like duplicates.
+- A trade keeps Open Library's or Google's ID when they know it. Only a trade GCD alone found is saved as "gcd".
+- GCD gets the official ISBN hyphens, then one more try with the publisher part a digit longer, since DC prints some that way. A miss costs 2 of GCD's 30 an hour.
+- GCD gets at most 1 second more than the book lookup, so novels don't wait on it.
+- A title search sends Metron at most 3 queries.
+- 12 digits, typed or from a scan with no add-on, list the newest 10 issues of that run, from at most 2 pages.
+
 ### Adding a newer issue starts the series there
 If I add a series from issue #2 and pick "Not now", I've read everything before it. So #1 counts as read and the series shows #2 as next, instead of starting me at #1. "Write about #2" and "Just mark it read" already put me at #2.
 

@@ -37,7 +37,11 @@ public enum SeriesSearch {
         let scored = series.enumerated().compactMap { index, candidate -> (Double, Int, SeriesCandidate)? in
             guard seen.insert(candidate.metronID).inserted else { return nil }
             let nameWords = words(in: candidate.name)
-            let matched = typedWords.filter { word in nameWords.contains { matches(word, $0) } }.count
+            // "spiderman" for "Spider-Man": the words run together count too.
+            let together = matches(typedWords.joined(), nameWords.joined())
+            let matched = together
+                ? typedWords.count
+                : typedWords.filter { word in nameWords.contains { matches(word, $0) } }.count
             guard matched > 0 else { return nil }
             let name = nameWords.joined(separator: " ")
             let distance = Double(editDistance(typed, name)) / Double(max(typed.count, name.count, 1))

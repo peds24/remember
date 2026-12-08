@@ -37,13 +37,11 @@ public struct GCDIssue: Equatable, Sendable {
         return name
     }
 
-    /// The first sentence of the notes, when it says what the book collects.
+    /// The first line of the notes, when it says what the book collects.
+    /// The whole line: cutting at a period breaks "Ms. Marvel".
     public var collects: String? {
         let first = notes.components(separatedBy: .newlines).first?.trimmingCharacters(in: .whitespaces) ?? ""
-        guard first.hasPrefix("Collects") else { return nil }
-        // Up to the first ". " so a second sentence on the same line is left out.
-        if let end = first.range(of: ". ") { return String(first[..<end.lowerBound]) + "." }
-        return first
+        return first.hasPrefix("Collects") ? first : nil
     }
 
     public var year: Int? {

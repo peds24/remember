@@ -169,8 +169,11 @@ final class MetronChecks: RememberUITestCase {
     @MainActor func testTypoSearch() {
         openWindow()
         bar("add absolute batmn")
-        let first = window.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Absolute Batman'")).firstMatch
-        XCTAssert(first.waitForExistence(timeout: 30), "Absolute Batman isn't in the results")
+        let series = window.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Absolute Batman'")).firstMatch
+        XCTAssert(series.waitForExistence(timeout: 30), "Absolute Batman isn't in the results")
+        // The first row under "Series" is the closest match.
+        let rows = window.groups["searchResults"].buttons.allElementsBoundByIndex
+        XCTAssert(rows.first?.label.hasPrefix("Absolute Batman") == true, "first: \(rows.first?.label ?? "none")")
         shot("Typo search")
     }
 }

@@ -69,7 +69,12 @@ import Testing
 
     @Test func collectsNeedsTheWord() {
         #expect(issue(number: "1", notes: "Reprints #1-4.").collects == nil)
-        #expect(issue(number: "1", notes: "Collects #1-6. Variant cover gallery.").collects == "Collects #1-6.")
+        #expect(issue(number: "1", notes: "Collects #1-6.\r\n\r\nVariant cover gallery.").collects == "Collects #1-6.")
+    }
+
+    @Test func collectsKeepsAbbreviations() {
+        let notes = "Collects Ms. Marvel (2014 series) #1-5.\r\n\r\nOn sale through booksellers."
+        #expect(issue(number: "1", notes: notes).collects == "Collects Ms. Marvel (2014 series) #1-5.")
     }
 
     @Test func aMonthOnlyDateStillHasAYear() {

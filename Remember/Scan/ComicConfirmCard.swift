@@ -47,7 +47,7 @@ struct ComicConfirmCard: View {
     @ViewBuilder private var result: some View {
         switch model.state {
         case .needsAddOn:
-            Text("Type the 5 digits printed above the small barcode on the right.")
+            Text(ComicConfirmModel.addOnHint)
                 .foregroundStyle(Color.rememberSecondaryText)
         case .lookingUp:
             HStack {

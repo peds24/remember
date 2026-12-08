@@ -3,7 +3,7 @@ import Testing
 
 @Suite struct SeriesSearchTests {
     static let names = ["Absolute Batman", "Batman", "Absolute Superman", "Batman/Superman",
-                        "Absolute Wonder Woman", "Saga"]
+                        "Absolute Wonder Woman", "Saga", "Spider-Man"]
     static let series = names.enumerated().map {
         SeriesCandidate(metronID: $0.offset + 1, name: $0.element, startYear: nil, publisher: nil, issueCount: nil)
     }
@@ -62,5 +62,9 @@ import Testing
             SeriesCandidate(metronID: 100 + $0, name: "Batman \($0)", startYear: nil, publisher: nil, issueCount: nil)
         }
         #expect(SeriesSearch.rank(many, for: "batman").count == 10)
+    }
+
+    @Test func aNameTypedWithoutItsHyphenStillMatches() {
+        #expect(ranked("spiderman").first == "Spider-Man")
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// What a lookup found: books (Open Library, Google Books), comic series and
 /// single issues (Metron), and what went wrong with Metron, if anything.
@@ -38,13 +39,17 @@ public final class LookupService: Sendable {
     private let providerDeadline: Duration
     private let coverDeadline: Duration
     private let refreshDeadline: Duration
+    /// How much longer an ISBN lookup waits for GCD once the book sources
+    /// are back. GCD only adds to a trade, so a novel shouldn't wait on it.
+    private let gcdGrace: Duration
 
     public init(openLibrary: OpenLibraryClient, googleBooks: GoogleBooksClient, metron: MetronClient,
                 gcd: GCDClient? = nil,
                 http: any HTTPClient,
                 providerDeadline: Duration = .seconds(8),
                 coverDeadline: Duration = .seconds(5),
-                refreshDeadline: Duration = .seconds(30)) {
+                refreshDeadline: Duration = .seconds(30),
+                gcdGrace: Duration = .seconds(1)) {
         self.openLibrary = openLibrary
         self.googleBooks = googleBooks
         self.metron = metron
@@ -53,6 +58,7 @@ public final class LookupService: Sendable {
         self.providerDeadline = providerDeadline
         self.coverDeadline = coverDeadline
         self.refreshDeadline = refreshDeadline
+        self.gcdGrace = gcdGrace
     }
 
     public convenience init(http: any HTTPClient = URLSessionHTTPClient(), credentials: any CredentialStore) {
@@ -68,14 +74,20 @@ public final class LookupService: Sendable {
         guard !query.isEmpty else { return LookupResults() }
 
         if let isbn = ISBN.normalize(query) {
-            // GCD runs next to Open Library, so a novel costs no extra time.
-            // Any GCD failure is just "no GCD extras".
-            let gcd = self.gcd
-            async let trade: GCDIssue? = gcd == nil ? nil : (try? await withDeadline(providerDeadline) {
-                try await gcd!.lookup(isbn13: isbn)
-            }) ?? nil
+            // GCD runs next to Open Library, and once the books are back it
+            // gets at most `gcdGrace` more, so a novel isn't slowed down.
+            // Any GCD failure or lateness is just "no GCD extras".
+            let deadline = providerDeadline
+            let tradeTask = gcd.map { gcd in
+                Task { (try? await withDeadline(deadline) { try await gcd.lookup(isbn13: isbn) }) ?? nil }
+            }
             let found = await books(isbn: isbn, title: query)
-            return LookupResults(books: Self.merge(gcd: await trade, books: found, isbn: isbn))
+            var trade: GCDIssue?
+            if let tradeTask {
+                trade = await Self.first(of: tradeTask, within: gcdGrace)
+                tradeTask.cancel()
+            }
+            return LookupResults(books: Self.merge(gcd: trade, books: found, isbn: isbn))
         }
         if let upc = UPC.normalize(query) {
             let metron = self.metron
@@ -117,7 +129,26 @@ public final class LookupService: Sendable {
         return try? await withDeadline(coverDeadline) { try await http.get(url) }
     }
 
+    static let log = Logger(subsystem: "Remember", category: "lookup")
+
     // MARK: Books
+
+    /// The task's result if it finishes in time, else nil.
+    private static func first(of task: Task<GCDIssue?, Never>, within grace: Duration) async -> GCDIssue? {
+        await withTaskGroup(of: GCDIssue?.self) { group in
+            group.addTask { await task.value }
+            group.addTask {
+                try? await Task.sleep(for: grace)
+                return nil
+            }
+            let result = await group.next() ?? nil
+            // The group waits for every child, and the one awaiting GCD
+            // only returns once GCD's own task stops.
+            task.cancel()
+            group.cancelAll()
+            return result
+        }
+    }
 
     /// A comic trade GCD knows: GCD's title, date, and "Collects", with the
     /// author, pages, and cover from Open Library or Google when they have
@@ -182,8 +213,11 @@ public final class LookupService: Sendable {
         do {
             return .success(try await withDeadline(providerDeadline, work))
         } catch let error as LookupError {
+            // "Couldn't reach Metron" covers several causes; the log says which.
+            Self.log.error("Metron lookup failed: \(String(describing: error), privacy: .public)")
             return .failure(error)
         } catch {
+            Self.log.error("Metron lookup failed: \(String(describing: error), privacy: .public)")
             return .failure(.network)
         }
     }

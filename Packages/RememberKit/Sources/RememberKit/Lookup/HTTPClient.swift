@@ -77,6 +77,8 @@ func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
     do {
         return try JSONDecoder().decode(type, from: data)
     } catch {
+        // Which field didn't fit, for when a real reply surprises us.
+        LookupService.log.error("Couldn't read \(String(describing: type), privacy: .public): \(String(describing: error), privacy: .public)")
         throw LookupError.decoding
     }
 }

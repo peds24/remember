@@ -78,7 +78,9 @@ issue lists with dates, and covers.
     costs 2 of the 30 an hour (my call, changed while building). A trade
     stored without hyphens or as ISBN-10 is still missed. If several issues come
     back, the first one is used.
-*   **Running it:** GCD and Open Library are asked at the same time. Google
+*   **Running it:** GCD and Open Library are asked at the same time. Once
+    the book sources are back, GCD gets at most 1 more second (changed while
+    building, after review: otherwise a slow comics.org slowed every novel). Google
     is asked as today (when Open Library errors or finds nothing, and for a
     missing cover).
 *   **Merging, when GCD finds it:**
@@ -88,7 +90,8 @@ issue lists with dates, and covers.
         title (my call: otherwise Vol. 1 and Vol. 2 of a trade series get the
         same name, and the second looks like a duplicate)
     *   date: GCD's on-sale date (its year)
-    *   publisher: GCD's indicia publisher
+    *   ~~publisher: GCD's indicia publisher~~ Not kept: a book has no
+        publisher field, and this change adds no saved fields.
     *   author, page count, and cover: from Open Library or Google for the
         same ISBN when they have them (GCD has no writers on the issue list,
         often no page count, and patchy covers)
@@ -126,6 +129,8 @@ issue lists with dates, and covers.
         word matches if it's equal, a prefix (at least 3 letters), or 1 typo
         away (2 for words of 7 letters or more)
     *   closeness of the whole name, as an edit distance
+*   Words run together count as a match too ("spiderman" for
+    "Spider-Man").
 *   Names are compared lowercased, without accents, punctuation, a leading
     "the", or a "(2024)"-style year.
 *   Series that match none of my words at all are dropped. At most 10 are
@@ -139,9 +144,10 @@ issue lists with dates, and covers.
     3-second wait, the card looks up the 12 digits with Metron's
     `upc_starts_with`. Typing 12 digits after `add` in the bar does the same
     (my call: today that finds nothing).
-*   Metron's list has no sort order and comes 100 a page, so the app reads
-    at most 2 pages, sorts by store date, and shows the newest 10 in the
-    card's "several" list (my calls). Picking one adds it, as today.
+*   Metron lists a run oldest first, 100 a page, so the app reads page 1
+    and, for a longer run, the last page (never more than 2 requests), sorts
+    by store date, and shows the newest 10 in the card's "several" list (my
+    calls; corrected after review, which found the order in Metron's code). Picking one adds it, as today.
 *   The rows use the list's own data (series, number, date, cover), with no
     writers: fetching each issue's details would be 10 more requests, half
     of Metron's minute. The series' publisher is filled in when it's added,

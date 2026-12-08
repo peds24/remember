@@ -322,6 +322,18 @@ import Testing
         let stub = StubHTTPClient([StubURL.metronUPCPrefix("761941385846"): .fixture("metron-upc-prefix-page1.json")])
         let result = await service(stub, credentials: login).lookup("761941385846")
         #expect(result.issues.count == 3)
-        #expect(await stub.calls.allSatisfy { !$0.path.hasPrefix("/api/issue/1") })
+        #expect(await stub.calls.count == 1)
+    }
+
+    /// GCD only adds to a trade, so a novel's result doesn't wait long for it.
+    @Test func aSlowGCDDoesNotSlowANovel() async {
+        let without = await service(StubHTTPClient(novelRoutes)).lookup("9780593135204")
+        let clock = ContinuousClock()
+        var result = LookupResults()
+        let took = await clock.measure {
+            result = await novelResult(gcd: .delayed(.seconds(5), then: .fixture("gcd-isbn-gargoyle.json")))
+        }
+        #expect(took < .seconds(2.5))
+        #expect(result == without)
     }
 }
