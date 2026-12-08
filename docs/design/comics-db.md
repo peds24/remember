@@ -1,6 +1,6 @@
 # Better comic lookups: GCD for ISBNs, smarter search
 
-Status: approved, 2026-12-08. Builds on [comics](./comics.md) and
+Status: built, 2026-12-08. Builds on [comics](./comics.md) and
 [scan-and-add](./scan-and-add.md). Research: a comparison of comic
 databases, summarized under Approaches.
 

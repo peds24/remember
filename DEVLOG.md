@@ -510,3 +510,23 @@ My call. It sits next to my books, like Reminders' "Add List". ⌘N still works 
 - The camera preview is mirrored, so moving the book left moves it left on screen. Only the preview: Vision and the saved photo get the real frame.
 - Fixed from the branch review: "Scan again" restarts the camera, only a camera I pick is remembered, the camera can't start after the scanner closes, and an empty add screen doesn't say "Nothing found." anymore.
 - A research agent compared comic databases. Plan: keep Metron, add the Grand Comics Database for looking up trades by ISBN, and do typo-tolerant search in the app. That gets its own design.
+
+### 2026-12-08: Comic trades by ISBN, and a search that forgives typos
+
+**What happened:**
+- Designed first (`docs/design/comics-db.md`), from a research pass over comic databases. Plan in `docs/design/comics-db-plan.md`.
+- Every ISBN lookup now also asks the Grand Comics Database. A trade it knows gets GCD's title (with "Vol. N" when it's numbered), date, and a "Collects … #1-4" line, plus the author, pages and cover from Open Library or Google. The comic option starts on. A novel's lookup is exactly as before, and so is any lookup when GCD is down or over its limit.
+- GCD only matches an ISBN written with its exact hyphens, so the app hyphenates it from the ISBN agency's range table (`scripts/make-isbn-ranges.py` makes `ISBNRanges.swift`). DC prints some ISBNs with the publisher part a digit longer than the table, so a second form is tried when the first misses.
+- Series search sends Metron up to 3 looser queries and ranks the results itself. "absolute batmn" now finds Absolute Batman first.
+- A 12-digit UPC, typed or from a scan whose add-on didn't read, lists that run's issues (newest 10).
+- GCD is credited in the About window and the README.
+
+**Design Decisions:**
+
+*Why GCD and not Comic Vine or VerseDB?*
+GCD is free, openly licensed, and can find trades by ISBN. Comic Vine can't, and both it and VerseDB are non-commercial only. Metron stays for barcodes and issue lists.
+
+*Why build typo matching ourselves?*
+No comic database does it. Looser searches plus ranking in the app is a couple more Metron requests, well under its limit.
+
+**Still open:** linking a trade to the series it collects.
