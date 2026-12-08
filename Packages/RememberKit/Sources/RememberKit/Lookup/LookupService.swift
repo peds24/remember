@@ -32,12 +32,15 @@ public final class LookupService: Sendable {
     private let openLibrary: OpenLibraryClient
     private let googleBooks: GoogleBooksClient
     private let metron: MetronClient
+    /// Nil leaves GCD out (most tests).
+    private let gcd: GCDClient?
     private let http: any HTTPClient
     private let providerDeadline: Duration
     private let coverDeadline: Duration
     private let refreshDeadline: Duration
 
     public init(openLibrary: OpenLibraryClient, googleBooks: GoogleBooksClient, metron: MetronClient,
+                gcd: GCDClient? = nil,
                 http: any HTTPClient,
                 providerDeadline: Duration = .seconds(8),
                 coverDeadline: Duration = .seconds(5),
@@ -45,6 +48,7 @@ public final class LookupService: Sendable {
         self.openLibrary = openLibrary
         self.googleBooks = googleBooks
         self.metron = metron
+        self.gcd = gcd
         self.http = http
         self.providerDeadline = providerDeadline
         self.coverDeadline = coverDeadline
@@ -55,6 +59,7 @@ public final class LookupService: Sendable {
         self.init(openLibrary: OpenLibraryClient(http: http),
                   googleBooks: GoogleBooksClient(http: http, credentials: credentials),
                   metron: MetronClient(http: http, credentials: credentials),
+                  gcd: GCDClient(http: http),
                   http: http)
     }
 
@@ -63,7 +68,14 @@ public final class LookupService: Sendable {
         guard !query.isEmpty else { return LookupResults() }
 
         if let isbn = ISBN.normalize(query) {
-            return LookupResults(books: await books(isbn: isbn, title: query))
+            // GCD runs next to Open Library, so a novel costs no extra time.
+            // Any GCD failure is just "no GCD extras".
+            let gcd = self.gcd
+            async let trade: GCDIssue? = gcd == nil ? nil : (try? await withDeadline(providerDeadline) {
+                try await gcd!.lookup(isbn13: isbn)
+            }) ?? nil
+            let found = await books(isbn: isbn, title: query)
+            return LookupResults(books: Self.merge(gcd: await trade, books: found, isbn: isbn))
         }
         if let upc = UPC.normalize(query) {
             let metron = self.metron
@@ -102,6 +114,27 @@ public final class LookupService: Sendable {
     }
 
     // MARK: Books
+
+    /// A comic trade GCD knows: GCD's title, date, and "Collects", with the
+    /// author, pages, and cover from Open Library or Google when they have
+    /// them. It keeps their source and ID, so duplicate checks work as
+    /// before; only a trade GCD alone found gets `.gcd`.
+    static func merge(gcd: GCDIssue?, books: [BookCandidate], isbn: String) -> [BookCandidate] {
+        guard let gcd else { return books }
+        let base = books.first
+        return [BookCandidate(
+            title: gcd.displayTitle,
+            author: base?.author ?? "",
+            isbn: isbn,
+            pageCount: base?.pageCount,
+            coverURL: base?.coverURL ?? gcd.coverURL,
+            year: gcd.year ?? base?.year,
+            source: base?.source ?? .gcd,
+            sourceID: base == nil ? String(gcd.id) : base?.sourceID,
+            collects: gcd.collects,
+            isComic: true
+        )]
+    }
 
     /// Open Library first, then Google Books if it errors, runs out of time,
     /// or finds nothing. At most 10.
