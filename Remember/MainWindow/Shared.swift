@@ -39,9 +39,6 @@ struct RemoteCoverView: View {
 }
 
 extension Book {
-    /// Series and collected editions get the comic icon.
-    var isComic: Bool { isSeries || formatValue == .collected }
-
     /// "Absolute Batman (2024)" for a series with a start year.
     var displayTitle: String {
         if isSeries, let startYear { return "\(title) (\(startYear))" }

@@ -530,3 +530,16 @@ GCD is free, openly licensed, and can find trades by ISBN. Comic Vine can't, and
 No comic database does it. Looser searches plus ranking in the app is a couple more Metron requests, well under its limit.
 
 **Still open:** linking a trade to the series it collects.
+
+### 2026-12-08: Where you left off
+
+**What happened:**
+- Mocked up three looks (writing first, covers first, catching up first) and picked catching up. Design: `docs/design/pick-up.md`, mockups in `docs/design/mockups/ux-directions.html`.
+- With nothing open, the main window now shows "Where you left off": one card per book I'm reading, with the first line of my last entry, where I stopped and when ("p. 212 · Tuesday"), a pill when a series' next issue is out or due within a week, and Start, Continue, or Read #16. It says "Nothing on the go" with "＋ Add a book" when I'm not reading anything.
+- The command bar, before I type, lists the same books with where I left off, and Return opens the latest entry.
+- `PickUp` in RememberKit builds the cards from what's already saved, so there's nothing new stored.
+
+**Design Decisions:**
+
+*Why catching up and not a nicer writing page?*
+Forgetting what happened is the reason the app exists. The writing page could still come later on top.

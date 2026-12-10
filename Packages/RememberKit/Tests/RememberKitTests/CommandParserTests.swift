@@ -60,4 +60,10 @@ import Testing
         #expect(word("xyz dune") == nil)
         #expect(word("project hail mary") == nil)
     }
+
+    @Test func blankIsBlank() {
+        #expect(CommandParser.parse("").isBlank)
+        #expect(CommandParser.parse("   ").isBlank)
+        #expect(!CommandParser.parse("w").isBlank)
+    }
 }

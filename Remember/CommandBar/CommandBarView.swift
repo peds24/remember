@@ -131,6 +131,17 @@ private struct RowView: View {
         case .noMatch:
             Text(row.text ?? "").font(.literata(size: 16)).lineLimit(1)
             Text("↩ add it").foregroundStyle(Color.rememberSecondaryText)
+        case .current(let book):
+            // Before I type: where I left off in this book.
+            let card = PickUp.cards(for: [book], today: .now, calendar: .current).first
+            CoverView(data: book.coverImage, comic: book.isComic, width: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(book.displayTitle).font(.literata(size: 16)).lineLimit(1)
+                let details = [card?.pill, card?.whereAndWhen].compactMap { $0 }.joined(separator: " · ")
+                if !details.isEmpty {
+                    Text(details).font(.caption).foregroundStyle(Color.rememberSecondaryText).lineLimit(1)
+                }
+            }
         }
     }
 

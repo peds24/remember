@@ -24,6 +24,14 @@ struct RememberApp: App {
                 }
                 .keyboardShortcut("n")
             }
+            CommandGroup(before: .sidebar) {
+                Button("Where You Left Off") {
+                    guard let services = appDelegate.services else { return }
+                    services.showMainWindow()
+                    services.navigator.navigate(to: .none)
+                }
+                .keyboardShortcut("0")
+            }
         }
         #if DEBUG
         .commands { DebugCommands(services: appDelegate.services) }

@@ -11,6 +11,13 @@ struct SidebarView: View {
 
     var body: some View {
         List {
+            // Back to the page with nothing open. ⌘0 does the same.
+            Button { navigator.navigate(to: .none) } label: {
+                Label("Where you left off", systemImage: "house")
+                    .fontWeight(navigator.selection == .none ? .semibold : .regular)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sidebarPickUp")
             Section("Reading") {
                 ForEach(LibraryOrdering.currentReads(books)) { BookRow(book: $0) }
             }
